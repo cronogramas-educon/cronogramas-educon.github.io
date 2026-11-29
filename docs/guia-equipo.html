@@ -136,6 +136,8 @@
     <tr><td><b>Fecha</b></td><td>Una fecha real de Excel, no texto. El día se corrige solo.</td></tr>
     <tr><td><b>Link de reunión</b></td><td>El enlace de Teams, que empieza por <code>https://</code>.</td></tr>
     <tr><td><b>Situación</b></td><td>Solo cuando una clase se cancela (ver sección 4).</td></tr>
+    <tr><td><b>Docente que no asistió</b></td><td>Solo si un docente faltó. Su nombre tal como aparece en Profesor (ver sección 4).</td></tr>
+    <tr><td><b>Reemplazo</b></td><td>Opcional. Quien dictó la clase en su lugar.</td></tr>
   </table>
   <div class="caja ok"><strong>Si no tienes un dato, déjalo en blanco.</strong>La página muestra «Por confirmar». No escribas «pendiente», «N/A» ni «por definir»: eso se publicaría como si fuera un nombre.</div>
 </section>
@@ -145,6 +147,7 @@
   <div class="rejilla">
     <div class="tarjeta"><h3>Cambiar una fecha</h3><p>Cambia la fecha en la columna Fecha y guarda. La página marca la clase como «Reprogramada» y muestra la fecha anterior tachada. Si devuelves la fecha original, el aviso desaparece.</p></div>
     <div class="tarjeta"><h3>Cancelar una clase</h3><p>En la columna Situación elige <code>Cancelada</code> y guarda. La clase deja de contar para la asistencia y la página avisa a los estudiantes.</p></div>
+    <div class="tarjeta"><h3>Un docente no asistió</h3><p>Escribe su nombre en <code>Docente que no asistió</code>, igual que en Profesor. Esas horas no se le pagan. Si otro docente lo reemplazó, escribe su nombre en <code>Reemplazo</code> y las horas pasan a esa persona. Si la clase no se dictó, elige además <code>Cancelada</code> en Situación. Estos datos no aparecen en la página de estudiantes.</p></div>
     <div class="tarjeta"><h3>Cambiar el enlace de Teams</h3><p>Pega el enlace nuevo en Link de reunión y guarda. El botón «Unirme en Teams» se actualiza solo.</p></div>
   </div>
 </section>
