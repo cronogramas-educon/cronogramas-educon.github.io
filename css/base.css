@@ -76,3 +76,13 @@ mark { background: var(--amber); color: var(--ink); border-radius: 3px; padding:
   @keyframes tender { from { transform: scaleY(0); } }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition-duration: .01ms !important; } }
+
+/* Movimiento ligado al desplazamiento, solo CSS. Los navegadores sin soporte muestran todo quieto. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    body::after { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 101; pointer-events: none; background: var(--red); transform-origin: 0 50%; animation: avance linear both; animation-timeline: scroll(root); }
+    @keyframes avance { from { transform: scaleX(0); } }
+    .chip-docente, .curso { animation: aparece linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+    @keyframes aparece { from { opacity: 0; translate: 0 28px; } }
+  }
+}

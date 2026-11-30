@@ -85,6 +85,19 @@ export function contactos(el, lista) {
 }
 
 /** "Mi asistencia": el estudiante escribe su cédula y ve solo su fila (se encuentra por la huella de la cédula; la página no publica nombres ni cédulas). Sin asistencia publicada, la sección queda oculta. */
+// Las cifras suben de 0 a su valor. El lector de pantalla recibe solo el valor final, no cada paso.
+function contar(raiz) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  raiz.querySelectorAll('.asis-cifras dd').forEach((dd) => {
+    const fin = Number(dd.textContent);
+    if (!fin) return;
+    dd.innerHTML = `<span aria-hidden="true">0</span><span class="solo-lectores">${fin}</span>`;
+    const vista = dd.firstChild, t0 = performance.now();
+    const paso = (t) => { const p = Math.min((t - t0) / 800, 1); vista.textContent = Math.round(fin * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  });
+}
+
 export async function miAsistencia(seccion, nav, entrada, salida) {
   let a;
   try { const r = await fetch(`asistencia.json?m=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }); if (!r.ok) return; a = await r.json(); } catch { return; }
@@ -121,6 +134,7 @@ export async function miAsistencia(seccion, nav, entrada, salida) {
     // sin ninguna clase registrada (curso nuevo o a la espera de los reportes), "Al día, 0 faltas" engañaría
     salida.innerHTML = x && !a.dictadas ? '<p class="asis-vacio">Tu cédula está en el curso, pero la asistencia todavía no se ha registrado. Cuando la coordinación la cargue, aquí verás cómo vas.</p>'
       : x ? ficha(x) : '<p class="asis-vacio">No encontramos esa cédula en este curso. Revisa que la hayas escrito completa o escribe a la coordinación para que la verifiquen.</p>';
+    if (x && a.dictadas) contar(salida);
   };
   entrada.addEventListener('input', ver);
 }
