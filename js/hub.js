@@ -1,5 +1,5 @@
 // Sitio base de administración: lee cursos.json (junto a esta página) y el data.json de cada curso.
-import { esc, rangos, ic, norm } from './ui.js';
+import { esc, rangos, ic, norm, contar } from './ui.js';
 import { addDias, ahora, estadoClase, fechaLarga, fechaLargaAnio, haceCuanto, cambioVigente, cap, hoyISO, mesAnio } from './utils-fecha.js';
 import { horario } from './ui.js';
 import { urgentes, clasesDelDia, mensajeWhatsapp, agruparUrgentes, sinGuardar, salud, agenda, choques, reportes, horasTxt, csv } from './hub-analisis.js';
@@ -229,14 +229,16 @@ function seccionReportes(rs) {
   const rep = reportes(sel, ahora());
   const tabla = (cab, filas) => `<div class="tabla-envoltura"><table class="tabla-pend"><thead><tr>${cab.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${filas.map((f) => `<tr>${f.map((c, i) => (i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
   const n1 = (e) => String(Math.round(e * 10) / 10).replace('.', ',');
-  $('rep-docentes').innerHTML = tabla(['Docente', 'Clases', 'Horas a pagar', 'Ya realizadas', 'No asistió (horas)', 'Cursos'], rep.docentes.map((e) => [esc(e.k), e.clases, esc(horasTxt(e)), n1(e.hechas), e.descontadas ? `<span class="rep-desc">${n1(e.descontadas)}</span>` : '', esc(e.cursos.join(', '))]));
+  // cf marca las cifras que se animan; en horasTxt solo el número inicial
+  const cf = (v) => `<span class="cifra">${v}</span>`, cfh = (e) => esc(horasTxt(e)).replace(/^[\d,]+/, cf);
+  $('rep-docentes').innerHTML = tabla(['Docente', 'Clases', 'Horas a pagar', 'Ya realizadas', 'No asistió (horas)', 'Cursos'], rep.docentes.map((e) => [esc(e.k), cf(e.clases), cfh(e), cf(n1(e.hechas)), e.descontadas ? `<span class="rep-desc">${cf(n1(e.descontadas))}</span>` : '', esc(e.cursos.join(', '))]));
   $('rep-novedades').innerHTML = rep.novedades.length
     ? tabla(['Docente', 'Curso', 'Clase', 'Fecha', 'Horas', 'Qué pasó'], rep.novedades.map((n) => [esc(n.docente), esc(n.curso), esc(n.clase), esc(n.fecha ? fechaLargaAnio(n.fecha) : 'Sin fecha'), n1(n.horas), esc(n.que)]))
     : '<p class="nota">Ninguna novedad en este periodo. Si un docente no llega a una clase, escribe su nombre en la columna «Docente que no asistió» del Cuadro de horas.</p>';
   $('cuenta-novedades').textContent = rep.novedades.length ? `${rep.novedades.length} ${rep.novedades.length === 1 ? 'novedad' : 'novedades'}` : '';
   $('rep-sel').textContent = `Mostrando: ${periodoSel ? `periodo ${periodoSel}` : 'todos los periodos'}. ${rep.docentes.length} ${rep.docentes.length === 1 ? 'docente' : 'docentes'}, ${rep.cursos.length} ${rep.cursos.length === 1 ? 'curso' : 'cursos'}.`;
-  $('rep-cursos').innerHTML = tabla(['Curso', 'Periodo', 'Clases', 'Horas', 'Docentes'], rep.cursos.map((e) => [esc(e.nombre), esc(e.periodo || 'Por confirmar'), e.clases, esc(horasTxt(e)), e.docentes]));
-  $('rep-meses').innerHTML = tabla(['Mes', 'Clases', 'Horas'], rep.meses.map((e) => [esc(cap(mesAnio(e.k))), e.clases, esc(horasTxt(e))]));
+  $('rep-cursos').innerHTML = tabla(['Curso', 'Periodo', 'Clases', 'Horas', 'Docentes'], rep.cursos.map((e) => [esc(e.nombre), esc(e.periodo || 'Por confirmar'), cf(e.clases), cfh(e), cf(e.docentes)]));
+  $('rep-meses').innerHTML = tabla(['Mes', 'Clases', 'Horas'], rep.meses.map((e) => [esc(cap(mesAnio(e.k))), cf(e.clases), cfh(e)]));
   $('rep-nota').textContent = 'Las horas salen de la columna Horas del Excel. Donde esa casilla está vacía se calculan con el horario del curso y se marcan como estimadas. Una clase con dos docentes cuenta completa para cada uno. Si en el Cuadro de horas una clase tiene «Docente que no asistió», esas horas no se le pagan a esa persona; si tiene «Reemplazo», se le pagan a quien la reemplazó. Una clase Cancelada no suma horas a nadie.';
   reporteActual = rep;
 }
@@ -442,7 +444,8 @@ async function arrancar() {
     const t = b.querySelector('span'), antes = t.textContent;
     t.textContent = ok ? 'Mensaje copiado' : 'Selecciona el texto y cópialo'; setTimeout(() => { t.textContent = antes; }, 1800);
   });
-  $('rep-periodo').onchange = (e) => { periodoSel = e.target.value; seccionReportes(ultimosRs); };
+  $('rep-periodo').onchange = (e) => { periodoSel = e.target.value; seccionReportes(ultimosRs); animarReporte(); };
+  $('reportes').addEventListener('toggle', animarReporte);
   $('rep-csv').onclick = () => descargar(`reporte-horas${periodoSel ? `-${periodoSel}` : ''}.csv`, csvReporte());
   $('rep-pdf').onclick = () => window.print();
   document.addEventListener('click', async (e) => {
@@ -475,6 +478,8 @@ async function arrancar() {
   navegacion();
 }
 
+const animarReporte = () => { if ($('reportes').open) contar(document.querySelectorAll('#reportes [role=tabpanel]:not([hidden]) .cifra')); };
+
 /** Pestañas de los reportes: una tabla a la vez, con flechas del teclado. */
 function pestanasReportes() {
   const tabs = [...document.querySelectorAll('#reportes [role=tab]')];
@@ -485,6 +490,7 @@ function pestanasReportes() {
       $(x.getAttribute('aria-controls')).hidden = !on;
     }
     if (foco) t.focus();
+    animarReporte();
   };
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => abrir(t));

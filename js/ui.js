@@ -4,6 +4,24 @@ import { ic } from './iconos.js';
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
 
+/** Las cifras suben de 0 a su valor (admite decimales con coma). El lector de pantalla recibe solo el valor final. */
+export function contar(nodos) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  nodos.forEach((el) => {
+    const txt = el.dataset.v ?? el.textContent, fin = Number(txt.replace(',', '.')), dec = txt.includes(',') ? 1 : 0;
+    if (!fin) return;
+    el.dataset.v = txt;
+    el.innerHTML = `<span aria-hidden="true">0</span><span class="solo-lectores">${txt}</span>`;
+    const vista = el.firstChild, t0 = performance.now();
+    const paso = (t) => {
+      const p = Math.min((t - t0) / 800, 1);
+      vista.textContent = p < 1 ? (fin * (1 - (1 - p) ** 3)).toFixed(dec).replace('.', ',') : txt;
+      if (p < 1) requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  });
+}
+
 let siglas = new Set();
 export const usarSiglas = (l = []) => { siglas = new Set(l.map((x) => x.toUpperCase())); };
 /** Los nombres de unidad vienen en mayúsculas en el Excel: se muestran en minúscula con inicial, salvo las siglas de config. */
