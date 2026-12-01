@@ -10,9 +10,9 @@
     "horasCompletas": true,
     "inicio": "2026-10-01",
     "fin": "2026-12-04",
-    "hash": "08635abd990886ce",
-    "generadoEn": "2026-11-12T22:26:26Z",
-    "fuenteModificadaEn": "2026-11-12T22:26:06.9579560Z"
+    "hash": "773a4bda7319ee9c",
+    "generadoEn": "2026-12-01T14:52:40Z",
+    "fuenteModificadaEn": "2026-12-01T14:52:07.9558116Z"
   },
   "clases": [
     {
@@ -844,17 +844,17 @@
     {
       "id": 32,
       "clase": "CLASE 32",
-      "unidad": "LOS REPORTES INTERNOS DE OPERACIONES INUSUALES Y LOS REPORTES EXTERNOS DE OPERACIONES SOSPECHOSAS (ROS)",
-      "unidadSlug": "los-reportes-internos-de-operaciones-inusuales-y-los-reporte",
-      "tema": "Taller teórico - práctico sobre reportes internos de inusualidades y Reportes de Operaciones Sospechosas (ROS) a la UIAF",
+      "unidad": "NEUROSCIENCIA, ÉTICA Y COMPLIANCE",
+      "unidadSlug": "neurosciencia-etica-y-compliance",
+      "tema": "Cerebro, neuronas espejo, teoría de la mente y enfoque racional de las herramientas anti-corrupción.",
       "temaPuntos": [
-        "Taller teórico - práctico sobre reportes internos de inusualidades y Reportes de Operaciones Sospechosas (ROS) a la UIAF"
+        "Cerebro, neuronas espejo, teoría de la mente y enfoque racional de las herramientas anti-corrupción."
       ],
       "temaHeredado": false,
       "horas": 3,
-      "profesor": "Angélica Sánchez Durán",
+      "profesor": "Camilo Jaimes P",
       "profesores": [
-        "Angélica Sánchez Durán"
+        "Camilo Jaimes P"
       ],
       "dia": "Martes",
       "diaCalculado": "Martes",
@@ -869,11 +869,11 @@
     {
       "id": 33,
       "clase": "CLASE 33",
-      "unidad": "NEUROSCIENCIA, ÉTICA Y COMPLIANCE",
-      "unidadSlug": "neurosciencia-etica-y-compliance",
-      "tema": "Cerebro, neuronas espejo, teoría de la mente y enfoque racional de las herramientas anti-corrupción.",
+      "unidad": "ÉTICA DEL COMPORTAMIENTO COMO BASE DE LOS PROGRAMAS CUMPLIMIENTO",
+      "unidadSlug": "etica-del-comportamiento-como-base-de-los-programas-cumplimi",
+      "tema": "Cultura de la integridad y del cumplimiento.",
       "temaPuntos": [
-        "Cerebro, neuronas espejo, teoría de la mente y enfoque racional de las herramientas anti-corrupción."
+        "Cultura de la integridad y del cumplimiento."
       ],
       "temaHeredado": false,
       "horas": 3,
@@ -896,9 +896,9 @@
       "clase": "CLASE 34",
       "unidad": "ÉTICA DEL COMPORTAMIENTO COMO BASE DE LOS PROGRAMAS CUMPLIMIENTO",
       "unidadSlug": "etica-del-comportamiento-como-base-de-los-programas-cumplimi",
-      "tema": "Cultura de la integridad y del cumplimiento.",
+      "tema": "Taller Cultura de la Integridad",
       "temaPuntos": [
-        "Cultura de la integridad y del cumplimiento."
+        "Taller Cultura de la Integridad"
       ],
       "temaHeredado": false,
       "horas": 3,
@@ -919,17 +919,17 @@
     {
       "id": 35,
       "clase": "CLASE 35",
-      "unidad": "ÉTICA DEL COMPORTAMIENTO COMO BASE DE LOS PROGRAMAS CUMPLIMIENTO",
-      "unidadSlug": "etica-del-comportamiento-como-base-de-los-programas-cumplimi",
-      "tema": "Taller Cultura de la Integridad",
+      "unidad": "LOS REPORTES INTERNOS DE OPERACIONES INUSUALES Y LOS REPORTES EXTERNOS DE OPERACIONES SOSPECHOSAS (ROS)",
+      "unidadSlug": "los-reportes-internos-de-operaciones-inusuales-y-los-reporte",
+      "tema": "Taller teórico - práctico sobre reportes internos de inusualidades y Reportes de Operaciones Sospechosas (ROS) a la UIAF",
       "temaPuntos": [
-        "Taller Cultura de la Integridad"
+        "Taller teórico - práctico sobre reportes internos de inusualidades y Reportes de Operaciones Sospechosas (ROS) a la UIAF"
       ],
       "temaHeredado": false,
       "horas": 3,
-      "profesor": "Camilo Jaimes P",
+      "profesor": "Angélica Sánchez Durán",
       "profesores": [
-        "Camilo Jaimes P"
+        "Angélica Sánchez Durán"
       ],
       "dia": "Viernes",
       "diaCalculado": "Viernes",
@@ -1073,18 +1073,10 @@
       "horas": 15
     },
     {
-      "slug": "los-reportes-internos-de-operaciones-inusuales-y-los-reporte",
-      "nombre": "LOS REPORTES INTERNOS DE OPERACIONES INUSUALES Y LOS REPORTES EXTERNOS DE OPERACIONES SOSPECHOSAS (ROS)",
-      "clases": [
-        32
-      ],
-      "horas": 3
-    },
-    {
       "slug": "neurosciencia-etica-y-compliance",
       "nombre": "NEUROSCIENCIA, ÉTICA Y COMPLIANCE",
       "clases": [
-        33
+        32
       ],
       "horas": 3
     },
@@ -1092,10 +1084,18 @@
       "slug": "etica-del-comportamiento-como-base-de-los-programas-cumplimi",
       "nombre": "ÉTICA DEL COMPORTAMIENTO COMO BASE DE LOS PROGRAMAS CUMPLIMIENTO",
       "clases": [
-        34,
-        35
+        33,
+        34
       ],
       "horas": 6
+    },
+    {
+      "slug": "los-reportes-internos-de-operaciones-inusuales-y-los-reporte",
+      "nombre": "LOS REPORTES INTERNOS DE OPERACIONES INUSUALES Y LOS REPORTES EXTERNOS DE OPERACIONES SOSPECHOSAS (ROS)",
+      "clases": [
+        35
+      ],
+      "horas": 3
     }
   ],
   "profesores": [
