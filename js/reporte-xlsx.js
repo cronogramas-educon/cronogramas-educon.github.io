@@ -4,11 +4,13 @@ import { hora12 } from './utils-fecha.js';
 
 const r1 = (n) => Math.round(n * 100) / 100;
 const hhmm = (iso) => hora12(iso.slice(11, 16)).replace(/\s/g, ' ');
+const corto = (n) => n.replace(/\s*\([^)]*\)/g, '');
 const HOJA_DET = 'Detalle por clase';
 const ESTADOS = { terminado: 'Terminado', 'en-curso': 'En curso', 'por-empezar': 'Por empezar' };
 
 /** cursos: la salida de porCurso(). Devuelve un Blob .xlsx. */
-export function reporteXlsx(cursos, { generado, filtro = '' } = {}) {
+export function reporteXlsx(cursosCompletos, { generado, filtro = '' } = {}) {
+  const cursos = cursosCompletos.map((c) => ({ ...c, nombre: corto(c.nombre) }));
   // ---- Detalle clase por clase ----
   const det = [[{ v: 'Detalle por clase', s: E.titulo }], [{ v: 'Cada fila es una clase de un docente. «Se paga» en No cuando no asistió. Los totales de la hoja Resumen se calculan desde aquí.', s: E.nota }], [], ['Curso', 'Docente', 'Clase', 'Fecha', 'Inicio', 'Fin', 'Horas', 'Concepto', 'Se paga', 'Estado', 'Origen de las horas'].map((v) => ({ v, s: E.enc }))];
   const DET0 = det.length + 1; // primera fila de datos
@@ -52,11 +54,11 @@ export function reporteXlsx(cursos, { generado, filtro = '' } = {}) {
   }
 
   // ---- Novedades ----
-  const hojas = [{ nombre: 'Resumen', filas: res, anchos: [36, 30, 9, 14, 13, 12, 16, 46], fijar: 5, horizontal: true },
-    { nombre: HOJA_DET, filas: det, anchos: [34, 30, 24, 12, 11, 11, 9, 14, 10, 12, 26], fijar: 4, filtro: `A4:K${DETN}`, horizontal: true }];
+  const hojas = [{ nombre: 'Resumen', filas: res, anchos: [58, 30, 9, 14, 13, 12, 16, 46], fijar: 5, horizontal: true },
+    { nombre: HOJA_DET, filas: det, anchos: [58, 30, 24, 12, 11, 11, 10, 16, 12, 13, 26], fijar: 4, filtro: `A4:K${DETN}`, horizontal: true }];
   const nov = cursos.flatMap((c) => c.novedades.map((n) => ({ ...n, curso: c.nombre })));
   if (nov.length) {
-    hojas.push({ nombre: 'Novedades', anchos: [34, 30, 24, 12, 9, 62], fijar: 4, horizontal: true, filas: [[{ v: 'Novedades de pago', s: E.titulo }], [{ v: 'Docentes que no asistieron y reemplazos, según el Cuadro de horas de cada curso.', s: E.nota }], [],
+    hojas.push({ nombre: 'Novedades', anchos: [58, 30, 24, 12, 9, 62], fijar: 4, horizontal: true, filas: [[{ v: 'Novedades de pago', s: E.titulo }], [{ v: 'Docentes que no asistieron y reemplazos, según el Cuadro de horas de cada curso.', s: E.nota }], [],
       ['Curso', 'Docente', 'Clase', 'Fecha', 'Horas', 'Qué pasó'].map((v) => ({ v, s: E.enc })),
       ...nov.map((n) => [{ v: n.curso, s: E.txt }, { v: n.docente, s: E.txt }, { v: n.clase, s: E.txt }, n.fecha ? { v: serie(n.fecha), s: E.fecha } : { v: 'Sin fecha', s: E.txt }, { v: r1(n.horas), s: E.dec }, { v: n.que, s: E.avisoTxt }])] });
   }
