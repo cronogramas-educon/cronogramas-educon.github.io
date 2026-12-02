@@ -1026,3 +1026,14 @@ def test_informe_de_gestion_prellenado(pagina, servidor, sitio, tmp_path):
     resaltados = len(list(raiz.iter(W + "highlight")))
     assert 0 < resaltados < 251  # lo escrito perdió el amarillo; lo que falta lo conserva
     assert pagina.errores == []
+
+
+def test_hub_avisa_del_informe_de_gestion_3_dias_antes_del_fin(pagina, servidor, sitio):
+    abrir_hub(pagina, servidor, sitio, "2026-12-01T10:00:00-05:00")  # el curso de Compliance termina el 4 de dic.
+    av = pagina.locator("#cursos-lista .meta-informe")
+    assert av.count() >= 1 and "informe de gestión" in av.first.inner_text().lower() and "3 días" in av.first.inner_text()
+    assert av.first.locator("[data-informe]").count() == 1
+    assert "informe de gestión entregado" in (pagina.locator("#cursos-lista [data-cierre-lista]").first.text_content() or "").lower()
+    abrir_hub(pagina, servidor, sitio, "2026-11-20T10:00:00-05:00")  # faltan más de 3 días: sin aviso
+    assert pagina.locator("#cursos-lista .meta-informe").count() == 0
+    assert pagina.errores == []

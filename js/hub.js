@@ -92,7 +92,7 @@ function listaCierre(r) {
   const auto = [
     [hechas, `Clases realizadas: ${r.hechas} de ${d.clases.length}${hechas ? '' : `. La última es el ${fechaLarga(fin)}`}`],
     [!!k?.definitivo, !r.asis ? 'Asistencia: este curso no tiene Excel de asistencia publicado' : k ? (k.definitivo ? 'Asistencia final completa' : 'Asistencia provisional: faltan clases o casillas por marcar') : 'Asistencia: se cierra cuando se dicta la última clase']];
-  const manual = [['cert', `Certificados enviados${k ? ` (${k.aprueban.length} ${k.aprueban.length === 1 ? 'aprueba' : 'aprueban'})` : ''}`], ['enc', `Encuesta de satisfacción enviada. ${metaTxt(fe)}`], ['horas', 'Horas de los docentes revisadas en Reportes']];
+  const manual = [['cert', `Certificados enviados${k ? ` (${k.aprueban.length} ${k.aprueban.length === 1 ? 'aprueba' : 'aprueban'})` : ''}`], ['enc', `Encuesta de satisfacción enviada. ${metaTxt(fe)}`], ['horas', 'Horas de los docentes revisadas en Reportes'], ['informe', 'Informe de gestión entregado']];
   const mias = marcasCierre[r.c.id] ?? {};
   const hechos = auto.filter(([ok]) => ok).length + manual.filter(([id]) => mias[id]).length, total = auto.length + manual.length;
   const url = r.c.encuesta || encuestaUrl;
@@ -100,6 +100,7 @@ function listaCierre(r) {
   return `<details class="curso-asis curso-cierre" data-cierre-lista="${esc(r.c.id)}"><summary><span class="ca-texto"><strong>Cierre del curso</strong><small>${hechos} de ${total} pasos listos</small></span><span class="asis-abrir" aria-hidden="true"></span></summary>
     <div class="asis-detalle"><div class="lista-cierre">${auto.map(([ok, t]) => `<p class="paso ${ok ? 'ok' : 'pend'}">${ok ? ic('check') : ic('warning')}<span>${esc(t)}</span></p>`).join('')}
     ${manual.map(([id, t]) => `<p class="paso"><label><input type="checkbox" data-cierre-marca="${esc(r.c.id)}|${id}"${mias[id] ? ' checked' : ''}><span>${esc(t)}</span></label></p>`).join('')}</div>
+    ${botonesInforme(r)}
     ${msj ? `<p class="acciones-registro"><button class="btn" type="button" data-copiar="${esc(msj)}">${ic('link-simple')}<span>Copiar mensaje de la encuesta</span></button></p>` : '<p class="nota">Cuando se configure el enlace de la encuesta, aquí aparece el mensaje listo para copiar.</p>'}
     <p class="nota">Los pasos marcados por el equipo se guardan solo en este navegador.</p></div></details>`;
 }
@@ -128,7 +129,7 @@ function tarjeta(r) {
     ${error ? aviso('urgente', `El último guardado del Excel no se pudo leer y se conserva la versión anterior: ${esc(error.mensaje)}`) : ''}
     ${prox}
     ${d ? `<div class="barra" role="img" aria-label="${r.hechas} de ${d.clases.length} clases realizadas"><i style="width:${Math.round(100 * r.hechas / d.clases.length)}%"></i></div>
-    <p class="meta">${r.hechas} de ${d.clases.length} clases realizadas. ${esc(guardadoTxt(d))}.</p>${encTarjeta(r)}${sg ? aviso('revisar', `Desde el último guardado del Excel ya se ${sg.desde === 1 ? 'dictó 1 clase' : `dictaron ${sg.desde} clases`}. Revisa que asistencia, docentes y enlaces estén al día.`, { cls: 'meta-viejo' }) : ''}` : ''}
+    <p class="meta">${r.hechas} de ${d.clases.length} clases realizadas. ${esc(guardadoTxt(d))}.</p>${encTarjeta(r)}${informeTarjeta(r)}${sg ? aviso('revisar', `Desde el último guardado del Excel ya se ${sg.desde === 1 ? 'dictó 1 clase' : `dictaron ${sg.desde} clases`}. Revisa que asistencia, docentes y enlaces estén al día.`, { cls: 'meta-viejo' }) : ''}` : ''}
     <div class="acciones-curso">
       <a class="btn rojo" href="${esc(url)}" target="_blank" rel="noopener">Abrir sitio${ic('arrow-up-right')}</a>
       <button class="btn" type="button" data-copiar="${esc(url)}">${ic('link-simple')}<span>Copiar enlace</span></button>
@@ -171,9 +172,10 @@ function resumen(rs, archivados) {
 }
 
 /** Archivo: cursos terminados. Cada uno tiene 6 pasos de cierre; los pendientes salen primero y el siguiente paso se ve sin abrir nada. */
+const DIAS_INFORME = 3;  // el aviso del informe de gestión aparece desde 3 días antes de que termine el curso
 const PASOS_ARC = [['clases', 'Clases'], ['asist', 'Asistencia'], ['cert', 'Certificados'], ['enc', 'Encuesta'], ['horas', 'Horas docentes'], ['informe', 'Informe de gestión']];
 const SIGUIENTE_ARC = { clases: 'terminar de dictar las clases', asist: 'completar la asistencia en el Excel', cert: 'enviar los certificados', enc: 'enviar la encuesta de satisfacción', horas: 'revisar las horas de los docentes', informe: 'preparar el informe de gestión' };
-let ultimosArchivo = [], filtroArc = 'todos';
+let ultimosArchivo = [], todosRs = [], filtroArc = 'todos';
 function estadoCierre(r) {
   const k = r.asis && cierre(r), mias = marcasCierre[r.c.id] ?? {};
   const ok = { clases: r.hechas === r.d.clases.length, asist: !!k?.definitivo, cert: !!mias.cert, enc: !!mias.enc, horas: !!mias.horas, informe: !!mias.informe };
@@ -186,13 +188,22 @@ const hace = (iso) => {
   return n <= 0 ? 'hoy' : n === 1 ? 'ayer' : `hace ${n} días`;
 };
 /** Paso del informe de gestión: qué viene ya escrito, qué falta, y los botones para descargarlo prellenado y la guía. */
+const botonesInforme = (r) => `<div class="informe-acc"><p class="acciones-registro"><button class="btn rojo" type="button" data-informe="${esc(r.c.id)}">${ic('arrow-up-right')}<span>Descargar informe prellenado</span></button> <a class="btn" href="informe/Guia_para_diligenciar_el_informe.docx" download><span>Guía para diligenciarlo</span></a></p><p class="nota informe-estado" data-informe-estado role="status"></p></div>`;
+const diasParaFin = (r) => (Date.parse(`${r.d.clases.at(-1).fecha}T12:00:00Z`) - Date.parse(`${hoyISO(ahora())}T12:00:00Z`)) / 864e5;
+/** Aviso en la tarjeta del curso desde 3 días antes de que termine: toca preparar el informe de gestión. Después del cierre lo sigue mostrando el Archivo. */
+function informeTarjeta(r) {
+  if (!r.d?.clases.length || r.estado === 'terminado' || r.estado === 'por-empezar' || r.estado === 'sin-datos' || marcasCierre[r.c.id]?.informe) return '';
+  const n = diasParaFin(r);
+  if (n > DIAS_INFORME) return '';
+  const cuando = n <= 0 ? 'Hoy es la última clase' : n === 1 ? 'Falta 1 día para que termine' : `Faltan ${n} días para que termine`;
+  return aviso('accion', `${cuando}: prepara el informe de gestión. Descárgalo prellenado y completa lo resaltado en amarillo.${botonesInforme(r)}`, { tag: 'div', cls: 'meta-informe' });
+}
 function htmlInforme(r) {
   const { lleva, falta, definitivo } = resumenInforme(r);
   return `<p>Descarga el informe con lo que el sitio ya sabe de este curso. Lo que debes completar queda <mark>resaltado en amarillo</mark>.</p>
     ${definitivo ? '' : `<p class="nota">La asistencia todavía no es definitiva, así que las cifras de participantes pueden cambiar. Vuelve a descargarlo cuando esté completa.</p>`}
     <div class="informe-listas"><div><h6>Ya viene escrito</h6><ul>${lleva.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div><div><h6>Te toca completar</h6><ul>${falta.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
-    <p class="acciones-registro"><button class="btn rojo" type="button" data-informe="${esc(r.c.id)}">${ic('arrow-up-right')}<span>Descargar informe prellenado</span></button> <a class="btn" href="informe/Guia_para_diligenciar_el_informe.docx" download><span>Guía para diligenciarlo</span></a></p>
-    <p class="nota informe-estado" data-informe-estado="${esc(r.c.id)}" role="status"></p>`;
+    ${botonesInforme(r)}`;
 }
 function pasosArchivo(r, e, i) {
   const { d } = r, fin = d.clases.at(-1)?.fecha ?? d.meta.fin, k = e.k, url = r.c.encuesta || encuestaUrl;
@@ -354,7 +365,7 @@ const csvReporte = () => {
 };
 
 async function bajarInforme(id, estadoEl) {
-  const r = ultimosArchivo.find((x) => x.c.id === id);
+  const r = todosRs.find((x) => x.c.id === id);
   if (!r) return;
   const dec = (t) => { estadoEl.textContent = t; };
   dec('Preparando el informe…');
@@ -373,7 +384,7 @@ async function bajarInforme(id, estadoEl) {
 }
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-informe]');
-  if (b) bajarInforme(b.dataset.informe, b.closest('.arc-cuerpo').querySelector('[data-informe-estado]'));
+  if (b) bajarInforme(b.dataset.informe, b.closest('.informe-acc').querySelector('[data-informe-estado]'));
 });
 
 async function pintar(meta) {
@@ -399,6 +410,7 @@ async function pintar(meta) {
   seccionAsistencia(activos);
   tablaPendientes(activos);
   listaCambios(activos);
+  todosRs = rs;
   archivo(rs.filter((r) => r.estado === 'terminado'));
   seccionUrgente(activos);
   seccionMensajes(activos);
