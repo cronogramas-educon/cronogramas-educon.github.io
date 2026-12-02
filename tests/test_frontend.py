@@ -635,6 +635,9 @@ def test_pagina_de_estudiantes_mi_asistencia_por_cedula(pagina, base):
     pagina.wait_for_selector("#asis-resultado .asis-ficha")
     r = pagina.inner_text("#asis-resultado")
     assert "EN RIESGO" in r and "Te quedan" in r and pagina.locator("#asis-resultado .asis-clases li.no").count() == 6
+    assert pagina.locator("#asis-resultado .asis-clases li b").first.inner_text().strip() != "" and "octubre" in pagina.inner_text("#asis-resultado").lower()  # cada clase muestra su fecha real, por mes
+    pagina.check("#asis-resultado .asis-solo input")
+    assert pagina.locator("#asis-resultado .asis-clases li:visible").count() == 6
     assert "estudiante" not in r.lower().replace("tu asistencia", "") and pagina.locator("#asis-resultado .asis-ficha").count() == 1  # sin nombre
     pagina.fill("#asis-n", "1.000.000.001")  # con puntos también
     pagina.wait_for_function("document.querySelector('#asis-resultado .asis-sello')?.textContent.toLowerCase().includes('al día')")

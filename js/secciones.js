@@ -1,6 +1,6 @@
 // Secciones que dependen solo de los datos: unidades, docentes, acompañamiento y sobre el programa.
 import { esc, horario, legible, ic, contar } from './ui.js';
-import { fechaCorta, fechaLarga, cap, partes, hora12, estadoClase } from './utils-fecha.js';
+import { fechaCorta, fechaLarga, cap, partes, hora12, estadoClase, diaNombre, hoyISO, MESES } from './utils-fecha.js';
 
 const nombreClase = (c) => cap(c.clase.toLowerCase());
 
@@ -85,7 +85,7 @@ export function contactos(el, lista) {
 }
 
 /** "Mi asistencia": el estudiante escribe su cédula y ve solo su fila (se encuentra por la huella de la cédula; la página no publica nombres ni cédulas). Sin asistencia publicada, la sección queda oculta. */
-export async function miAsistencia(seccion, nav, entrada, salida) {
+export async function miAsistencia(seccion, nav, entrada, salida, clases = []) {
   let a;
   try { const r = await fetch(`asistencia.json?m=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }); if (!r.ok) return; a = await r.json(); } catch { return; }
   if (!a.lista?.length) return;  // curso sin lista de estudiantes todavía: la sección sigue oculta
@@ -97,6 +97,21 @@ export async function miAsistencia(seccion, nav, entrada, salida) {
     return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, '0')).join('');
   };
   const NIVEL = { 'Aprobó': 'ok', 'Al día': 'ok', Atención: 'atencion', 'En riesgo': 'riesgo', 'Perdió el mínimo': 'riesgo' };
+  // una tarjeta por clase con su fecha real, agrupadas por mes; las que aún no tienen marca quedan como "por dictar" y se señala la próxima
+  const hoy = hoyISO(), porId = new Map(clases.map((c) => [c.id, c]));
+  const calendario = (x, marcas) => {
+    const ids = [...new Set([...clases.map((c) => c.id), ...marcas])].sort((p, q) => p - q);
+    const prox = ids.find((k) => x.marcas[k] === undefined && porId.get(k)?.fecha >= hoy);
+    const tarjeta = (k) => {
+      const m = x.marcas[k], c = porId.get(k), f = c?.fecha;
+      const [cls, txt, ico] = m === 1 ? ['si', 'Asistí', 'check-circle'] : m === 0 ? ['no', 'Falté', 'warning-octagon'] : k === prox ? ['prox', 'Próxima', 'arrows-clockwise'] : ['pend', f && f < hoy ? 'Sin registrar' : 'Por dictar', 'info'];
+      const dia = f ? `${diaNombre(f).slice(0, 3)} ${partes(f).d}` : '';
+      return `<li class="${cls}" title="Clase ${k}${f ? `, ${fechaLarga(f)}` : ''}: ${txt}"><em>Clase ${k}</em>${f ? `<b>${esc(dia)}</b><small>${esc(MESES[partes(f).m - 1].slice(0, 3))}</small>` : '<b>&nbsp;</b>'}<span>${ic(ico)}${txt}</span></li>`;
+    };
+    const meses = new Map();
+    for (const k of ids) { const f = porId.get(k)?.fecha, mes = f ? `${partes(f).y}-${String(partes(f).m).padStart(2, '0')}` : ''; (meses.get(mes) ?? meses.set(mes, []).get(mes)).push(k); }
+    return [...meses].map(([mes, ks]) => `${mes ? `<h4 class="asis-mes">${esc(cap(MESES[+mes.slice(5) - 1]))} ${mes.slice(0, 4)}</h4>` : ''}<ol class="asis-clases" aria-label="Asistencia clase por clase${mes ? `, ${esc(MESES[+mes.slice(5) - 1])}` : ''}">${ks.map(tarjeta).join('')}</ol>`).join('');
+  };
   const ficha = (x) => {
     const marcas = Object.keys(x.marcas).map(Number).sort((p, q) => p - q);
     const q = Math.max(x.quedan ?? 0, 0), total = x.faltas + q;
@@ -108,7 +123,8 @@ export async function miAsistencia(seccion, nav, entrada, salida) {
       <dl class="asis-cifras"><div><dt>Asististe</dt><dd>${x.asistio}</dd></div><div><dt>Faltaste</dt><dd>${x.faltas}</dd></div><div><dt>Te quedan</dt><dd>${q}</dd></div></dl>
       <div class="asis-medidor" role="img" aria-label="Has usado ${x.faltas} de ${total} faltas permitidas"><div class="asis-tramos">${tramos}</div><p>Faltas usadas: ${x.faltas} de ${total} permitidas</p></div>
       <p class="asis-frase">${frase}</p>
-      <ol class="asis-clases" aria-label="Asistencia clase por clase">${marcas.map((k) => `<li class="${x.marcas[k] === 1 ? 'si' : 'no'}" title="Clase ${k}: ${x.marcas[k] === 1 ? 'asististe' : 'faltaste'}"><b>${k}</b><span>${x.marcas[k] === 1 ? 'Asistí' : 'Falté'}</span></li>`).join('')}</ol>
+      ${x.faltas ? '<label class="asis-solo"><input type="checkbox"> Ver solo mis faltas</label>' : ''}
+      ${calendario(x, marcas)}
       <p class="asis-fecha">Actualizado el ${esc((a.actualizado || '').slice(0, 10))}${a.dictadas ? `, con ${a.dictadas} clases dictadas` : ''}.</p></article>`;
   };
   let turno = 0;
