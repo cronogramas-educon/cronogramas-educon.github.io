@@ -145,6 +145,14 @@ export function clasesDelDia(rs, iso) {
   return clases(rs).filter(({ c }) => c.fecha === iso).sort((a, b) => a.c.inicio.localeCompare(b.c.inicio));
 }
 
+/** Cuándo toca enviar la encuesta: desde las últimas 5 clases del curso hasta el cierre. La meta es que responda el 90 % de los estudiantes. */
+export const META_ENCUESTA = 0.9, CLASES_ENCUESTA = 5;
+export function faseEncuesta(r) {
+  const total = r.d?.clases.length ?? 0, restan = total - r.hechas, n = r.asis?.lista.length ?? 0;
+  const toca = !!total && r.estado !== 'por-empezar' && r.estado !== 'sin-datos' && restan <= CLASES_ENCUESTA;
+  return { toca, restan, n, meta: n ? Math.ceil(META_ENCUESTA * n) : 0 };
+}
+
 /** Recordatorio para el grupo de WhatsApp para que respondan la encuesta de satisfacción del curso. Sin enlace: el PAT pega el de su encuesta al final. */
 export function mensajeEncuesta(curso) {
   return ['Hola 😁', 'Espero que se encuentren muy bien.',

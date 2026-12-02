@@ -2,7 +2,7 @@
 import { esc, rangos, ic, norm, contar } from './ui.js';
 import { addDias, ahora, estadoClase, fechaLarga, fechaLargaAnio, haceCuanto, cambioVigente, cap, hoyISO, mesAnio } from './utils-fecha.js';
 import { horario } from './ui.js';
-import { urgentes, clasesDelDia, mensajeWhatsapp, mensajeEncuesta, agruparUrgentes, sinGuardar, salud, agenda, choques, reportes, horasTxt, csv } from './hub-analisis.js';
+import { CLASES_ENCUESTA, urgentes, clasesDelDia, mensajeWhatsapp, mensajeEncuesta, faseEncuesta, agruparUrgentes, sinGuardar, salud, agenda, choques, reportes, horasTxt, csv } from './hub-analisis.js';
 import { resumenAsistencia, bandeja, htmlBandeja, htmlAsistenciaCurso, cierre, htmlCierre, filasCierre, TITULOS_CIERRE } from './hub-asistencia.js';
 import { buscar, htmlResultados } from './hub-buscador.js';
 import { fila, indicadores, htmlIndicadores, htmlMatriz, guardadoTxt } from './hub-panorama.js';
@@ -58,6 +58,9 @@ function bienvenidaHtml(c, pat) {
       : url ? `<a class="btn rojo" href="${esc(url)}" target="_blank" rel="noopener">Enviar al grupo de Teams${ic('arrow-up-right')}</a>` : '<p class="alerta">Falta configurar el formulario de envío.</p>'}</div></details>`;
 }
 
+/** Frase de la meta de respuestas de la encuesta (90 % de los estudiantes). */
+const metaTxt = (f) => (f.meta ? `Meta: que responda el 90 % de los estudiantes, ${f.meta} de ${f.n}.` : 'Meta: que responda el 90 % de los estudiantes.');
+
 /** Lista de cierre de un curso que termina en 7 días o ya terminó: lo que se comprueba solo y lo que marca el equipo (se guarda en este navegador). */
 const LLAVE_CIERRE = 'cierre-curso';
 const leerCierre = () => { try { return JSON.parse(localStorage.getItem(LLAVE_CIERRE) || '{}'); } catch { return {}; } };
@@ -67,12 +70,13 @@ function listaCierre(r) {
   const d = r.d;
   if (!d?.clases.length) return '';
   const fin = d.clases.at(-1).fecha, falta = (Date.parse(`${fin}T12:00:00Z`) - Date.parse(`${hoyISO(ahora())}T12:00:00Z`)) / 864e5;
-  if (!(r.estado === 'terminado' || falta <= 7)) return '';
+  const fe = faseEncuesta(r);
+  if (!(r.estado === 'terminado' || falta <= 7 || fe.toca)) return '';
   const k = r.asis && cierre(r), hechas = r.hechas === d.clases.length;
   const auto = [
     [hechas, `Clases realizadas: ${r.hechas} de ${d.clases.length}${hechas ? '' : `. La última es el ${fechaLarga(fin)}`}`],
     [!!k?.definitivo, !r.asis ? 'Asistencia: este curso no tiene Excel de asistencia publicado' : k ? (k.definitivo ? 'Asistencia final completa' : 'Asistencia provisional: faltan clases o casillas por marcar') : 'Asistencia: se cierra cuando se dicta la última clase']];
-  const manual = [['cert', `Certificados enviados${k ? ` (${k.aprueban.length} ${k.aprueban.length === 1 ? 'aprueba' : 'aprueban'})` : ''}`], ['enc', 'Encuesta de satisfacción enviada'], ['horas', 'Horas de los docentes revisadas en Reportes']];
+  const manual = [['cert', `Certificados enviados${k ? ` (${k.aprueban.length} ${k.aprueban.length === 1 ? 'aprueba' : 'aprueban'})` : ''}`], ['enc', `Encuesta de satisfacción enviada. ${metaTxt(fe)}`], ['horas', 'Horas de los docentes revisadas en Reportes']];
   const mias = marcasCierre[r.c.id] ?? {};
   const hechos = auto.filter(([ok]) => ok).length + manual.filter(([id]) => mias[id]).length, total = auto.length + manual.length;
   const url = r.c.encuesta || encuestaUrl;
@@ -82,6 +86,13 @@ function listaCierre(r) {
     ${manual.map(([id, t]) => `<p class="paso"><label><input type="checkbox" data-cierre-marca="${esc(r.c.id)}|${id}"${mias[id] ? ' checked' : ''}><span>${esc(t)}</span></label></p>`).join('')}</div>
     ${msj ? `<p class="acciones-registro"><button class="btn" type="button" data-copiar="${esc(msj)}">${ic('link-simple')}<span>Copiar mensaje de la encuesta</span></button></p>` : '<p class="nota">Cuando se configure el enlace de la encuesta, aquí aparece el mensaje listo para copiar.</p>'}
     <p class="nota">Los pasos marcados por el equipo se guardan solo en este navegador.</p></div></details>`;
+}
+
+/** Aviso en la tarjeta del curso desde las últimas 5 clases: toca enviar la encuesta de satisfacción. */
+function encTarjeta(r) {
+  const f = faseEncuesta(r);
+  if (!f.toca || r.estado === 'terminado') return '';
+  return `<p class="meta-encuesta">${ic('warning')}<span>${f.restan === 1 ? 'Queda 1 clase' : `Quedan ${f.restan} clases`}: envía la encuesta de satisfacción al grupo. ${esc(metaTxt(f))}</span></p>`;
 }
 
 function tarjeta(r) {
@@ -101,7 +112,7 @@ function tarjeta(r) {
     ${error ? `<p class="alerta" role="alert">${ic('warning')}<span>El último guardado del Excel no se pudo leer y se conserva la versión anterior: ${esc(error.mensaje)}</span></p>` : ''}
     ${prox}
     ${d ? `<div class="barra" role="img" aria-label="${r.hechas} de ${d.clases.length} clases realizadas"><i style="width:${Math.round(100 * r.hechas / d.clases.length)}%"></i></div>
-    <p class="meta">${r.hechas} de ${d.clases.length} clases realizadas. ${esc(guardadoTxt(d))}.</p>${sg ? `<p class="meta-viejo">${ic('warning')}<span>Desde el último guardado del Excel ya se ${sg.desde === 1 ? 'dictó 1 clase' : `dictaron ${sg.desde} clases`}. Revisa que asistencia, docentes y enlaces estén al día.</span></p>` : ''}` : ''}
+    <p class="meta">${r.hechas} de ${d.clases.length} clases realizadas. ${esc(guardadoTxt(d))}.</p>${encTarjeta(r)}${sg ? `<p class="meta-viejo">${ic('warning')}<span>Desde el último guardado del Excel ya se ${sg.desde === 1 ? 'dictó 1 clase' : `dictaron ${sg.desde} clases`}. Revisa que asistencia, docentes y enlaces estén al día.</span></p>` : ''}` : ''}
     <div class="acciones-curso">
       <a class="btn rojo" href="${esc(url)}" target="_blank" rel="noopener">Abrir sitio${ic('arrow-up-right')}</a>
       <button class="btn" type="button" data-copiar="${esc(url)}">${ic('link-simple')}<span>Copiar enlace</span></button>
@@ -211,10 +222,12 @@ function seccionMensajes(rs) {
 
 /** Encuesta de satisfacción de cada curso en marcha o terminado: enlace y recordatorio de WhatsApp listo para pegar. */
 function seccionEncuestas(rs) {
-  const xs = rs.filter((r) => r.estado === 'en-curso' || r.estado === 'terminado');
-  $('enc-lista').innerHTML = xs.length ? xs.map((r, i) => {
+  const xs = rs.filter((r) => r.estado === 'en-curso' || r.estado === 'terminado').map((r) => ({ r, f: faseEncuesta(r) })).sort((a, b) => b.f.toca - a.f.toca);
+  $('enc-lista').innerHTML = xs.length ? xs.map(({ r, f }, i) => {
     const url = r.c.encuesta || encuestaUrl;
-    return `<article class="msj-clase"><h3>${esc(r.c.programaCorto)}<small>${ETIQ[r.estado]}</small></h3>
+    const estado = r.estado === 'terminado' ? 'Terminado: ya debe estar enviada' : f.toca ? `${f.restan === 1 ? 'Queda 1 clase' : `Quedan ${f.restan} clases`}: toca enviarla` : `Faltan ${f.restan} clases: se envía en las últimas ${CLASES_ENCUESTA}`;
+    return `<article class="msj-clase"><h3>${esc(r.c.programaCorto)}<small>${esc(estado)}</small></h3>
+      <p class="nota">${esc(metaTxt(f))}</p>
       <pre class="msj-texto" id="enc-${i}">${esc(mensajeEncuesta(r.c))}</pre>
       <p class="acciones-registro"><button class="btn rojo" type="button" data-copiar-msj="enc-${i}">${ic('link-simple')}<span>Copiar mensaje</span></button>${url ? ` <a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span>Abrir encuesta</span>${ic('arrow-up-right')}</a>` : ''}</p>
       ${url ? '' : `<p class="nota">Este curso aún no tiene encuesta. Duplica la plantilla, ajusta los nombres y pega su enlace en el Registro de cursos.</p>`}</article>`;

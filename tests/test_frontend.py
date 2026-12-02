@@ -942,3 +942,12 @@ def test_hub_recordatorio_de_encuesta_por_curso(pagina, servidor, sitio):
         txt = t.inner_text()
         assert "encuesta de satisfacción del" in txt and "http" not in txt.split("Copiar")[0].split("\n", 1)[1]
     assert pagina.errores == []
+
+
+def test_hub_avisa_que_toca_la_encuesta_en_las_ultimas_5_clases(pagina, servidor, sitio):
+    abrir_hub(pagina, servidor, sitio, "2026-12-01T10:00:00-05:00")
+    av = pagina.locator("#cursos-lista .meta-encuesta")
+    assert av.count() >= 1 and "envía la encuesta de satisfacción" in av.first.inner_text() and "90 %" in av.first.inner_text()
+    pagina.evaluate("document.querySelector('#encuestas').open = true")
+    assert "toca enviarla" in pagina.locator("#enc-lista .msj-clase").first.inner_text()
+    assert pagina.errores == []

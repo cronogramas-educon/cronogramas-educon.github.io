@@ -280,7 +280,7 @@
 .urg-curso > .urg-lista { padding: 0 14px 6px; }
 .urg-curso .urg-lista li { box-shadow: none; background: var(--felt); }
 .urg-pie { margin: 0; padding: 0 18px 12px; }
-.meta-viejo { display: flex; gap: .5rem; align-items: flex-start; margin: .4rem 0 0; padding: .5rem .7rem; border-radius: 8px; background: var(--amber); color: var(--amber-ink); font-size: .86rem; font-weight: 600; }
+.meta-viejo, .meta-encuesta { display: flex; gap: .5rem; align-items: flex-start; margin: .4rem 0 0; padding: .5rem .7rem; border-radius: 8px; background: var(--amber); color: var(--amber-ink); font-size: .86rem; font-weight: 600; }
 .urg-choques { margin-bottom: 20px; }
 .urg-choques .alertas { margin-top: 8px; }
 @media (max-width: 860px) {
