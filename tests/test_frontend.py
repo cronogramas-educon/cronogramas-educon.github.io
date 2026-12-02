@@ -921,7 +921,7 @@ def test_reporte_de_horas_descuenta_inasistencia_y_paga_reemplazo(pagina, servid
     pagina.evaluate("document.querySelector('#reportes').open = true")
     nov = pagina.inner_text("#rep-novedades")
     assert "No asistió: no se le pagan estas horas" in nov and "Persona Reemplazo" in nov and "Reemplazó" in nov
-    filas = pagina.eval_on_selector_all("#rep-docentes tbody tr", "rs => rs.map(r => [...r.children].map(c => c.textContent.trim()))")
+    filas = pagina.eval_on_selector_all("#rep-docentes tbody tr", "rs => rs.map(r => [...r.children].map(c => (c.querySelector('.solo-lectores') ? c.textContent.replace(c.querySelector('[aria-hidden]')?.textContent ?? '', '') : c.textContent).trim()))")
     reemp = next(f for f in filas if f[0] == "Persona Reemplazo")
     assert reemp[1] == "1" and any(f[4] for f in filas)  # una clase pagada al reemplazo y horas no pagadas a la docente
     with pagina.expect_download() as dl:
@@ -931,3 +931,14 @@ def test_reporte_de_horas_descuenta_inasistencia_y_paga_reemplazo(pagina, servid
     pagina.goto(f"{servidor}/{sitio['a']}/index.html")
     pagina.wait_for_timeout(800)
     assert "Persona Reemplazo" not in pagina.content()
+
+
+def test_hub_recordatorio_de_encuesta_por_curso(pagina, servidor, sitio):
+    abrir_hub(pagina, servidor, sitio, "2026-10-06T08:00:00-05:00")
+    pagina.evaluate("document.querySelector('#encuestas').open = true")
+    assert pagina.locator("#enc-lista .msj-clase").count() >= 1
+    # cada curso en marcha trae su mensaje con enlace o el aviso de que falta la encuesta
+    for t in pagina.locator("#enc-lista .msj-clase").all():
+        txt = t.inner_text()
+        assert "🔗 Encuesta: https://" in txt or "aún no tiene encuesta" in txt
+    assert pagina.errores == []

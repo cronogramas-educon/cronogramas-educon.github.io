@@ -29,7 +29,7 @@
 .enlace-est small { color: var(--ink-2); font-weight: 600; }
 .enlace-est code { font: 500 .78rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; color: var(--ink); }
 
-.tabla-envoltura { overflow-x: auto; border-radius: var(--r-tag); background: var(--paper); color: var(--ink); box-shadow: var(--sombra-chica); }
+.tabla-envoltura { position: relative; overflow-x: auto; border-radius: var(--r-tag); background: var(--paper); color: var(--ink); box-shadow: var(--sombra-chica); }
 .tabla-pend { width: 100%; border-collapse: collapse; min-width: 720px; }
 .tabla-pend th, .tabla-pend td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--paper-2); font-size: .92rem; }
 .tabla-pend thead th { font: 700 .76rem/1.2 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); background: var(--paper-2); }
