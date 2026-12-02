@@ -111,6 +111,6 @@ export function fichaClase(c, ctx) {
   </div>`;
 }
 /** Aviso con tipo: cada tipo tiene su color, su ícono y su rótulo, para que no todos parezcan iguales. */
-const AVISOS = { urgente: ['Urgente', 'warning-octagon'], falta: ['Por completar', 'warning'], accion: ['Acción', 'megaphone-simple'], revisar: ['Revisar', 'info'], ok: ['Listo', 'check-circle'] };
-export const aviso = (tipo, html, { tag = 'p', cls = '' } = {}) => `<${tag} class="aviso av-${tipo}${cls ? ` ${cls}` : ''}"${tipo === 'urgente' || tipo === 'falta' ? ' role="alert"' : ''}>${ic(AVISOS[tipo][1])}<span><b class="aviso-tipo">${AVISOS[tipo][0]}</b>${html}</span></${tag}>`;
+const AVISOS = { urgente: ['Urgente', 'warning-octagon'], falta: ['Por completar', 'warning'], accion: ['Acción', 'megaphone-simple'], revisar: ['Revisar', 'info'], ok: ['Listo', 'check-circle'], cambio: ['Cambio de fecha', 'arrows-clockwise'] };
+export const aviso = (tipo, html, { tag = 'p', cls = '', rotulo = '' } = {}) => `<${tag} class="aviso av-${tipo}${cls ? ` ${cls}` : ''}"${tipo === 'urgente' || tipo === 'falta' ? ' role="alert"' : ''}>${ic(AVISOS[tipo][1])}<span><b class="aviso-tipo">${rotulo || AVISOS[tipo][0]}</b>${html}</span></${tag}>`;
 export { fechaLarga, ic };

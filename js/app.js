@@ -8,7 +8,7 @@ import { renderAvisos } from './cambios.js';
 import { construirICS, descargar, urlSuscripcion } from './ics.js';
 import { prepararHoja } from './pdf.js';
 import * as sec from './secciones.js';
-import { esc, usarSiglas, legible } from './ui.js';
+import { esc, usarSiglas, legible, aviso } from './ui.js';
 import { ic } from './iconos.js';
 import { ahora, estadoClase, haceCuanto, partes, MESES } from './utils-fecha.js';
 
@@ -100,7 +100,7 @@ function textoActualizado() {
   $('actualizado').textContent = `Datos actualizados ${haceCuanto(datos.meta.generadoEn)}`;
   const r = $('aviso-red');
   r.hidden = !desdeCopia;
-  if (desdeCopia) r.innerHTML = `<div class="dentro">Mostrando la última versión guardada (${esc(haceCuanto(guardadoEn ?? ultimaCarga))}). Revisa tu conexión: seguiremos intentando.</div>`;
+  if (desdeCopia) r.innerHTML = `<div class="dentro">${aviso('revisar', `Mostrando la última versión guardada (${esc(haceCuanto(guardadoEn ?? ultimaCarga))}). Revisa tu conexión: seguiremos intentando.`, { rotulo: 'Sin conexión' })}</div>`;
 }
 
 function aplicar(data) {

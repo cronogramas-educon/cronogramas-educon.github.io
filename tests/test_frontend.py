@@ -184,7 +184,7 @@ def test_aviso_de_cambio_y_entendido(pagina, base, sitio):
     d = datos_con_cambio(sitio)
     pagina.route("**/data/data.json*", lambda r: r.fulfill(json=d))
     abrir(pagina, base, "ahora=2026-10-11T10:00:00-05:00&vista=lista")
-    assert "la Clase 7 pasó del martes 13 de octubre al miércoles 14 de octubre" in pagina.inner_text("#avisos")
+    assert "La Clase 7 pasó del martes 13 de octubre al miércoles 14 de octubre" in pagina.inner_text("#avisos") and "cambio de fecha" in pagina.inner_text("#avisos").lower()
     fila = pagina.locator(".fila[data-id='7']")
     assert "reprogramada" in fila.inner_text().lower()
     pagina.click("[data-entendido]")
@@ -199,7 +199,7 @@ def test_aviso_de_clase_cancelada(pagina, base, sitio):
     d["canceladas"] = [{"id": 99, "clase": "CLASE 99", "unidad": "", "fecha": "2026-10-20"}]
     pagina.route("**/data/data.json*", lambda r: r.fulfill(json=d))
     abrir(pagina, base, "ahora=2026-10-11T10:00:00-05:00&vista=lista")
-    assert "Clase cancelada: la Clase 99 del martes 20 de octubre no se dicta" in pagina.inner_text("#avisos")
+    assert "La Clase 99 del martes 20 de octubre no se dicta" in pagina.inner_text("#avisos") and "clase cancelada" in pagina.inner_text("#avisos").lower()
     pagina.click("[data-entendido]")
     pagina.reload()
     pagina.wait_for_selector(".fila", state="attached")
@@ -951,3 +951,4 @@ def test_hub_avisa_que_toca_la_encuesta_en_las_ultimas_5_clases(pagina, servidor
     pagina.evaluate("document.querySelector('#encuestas').open = true")
     assert "toca enviarla" in pagina.locator("#enc-lista .msj-clase").first.inner_text()
     assert pagina.errores == []
+

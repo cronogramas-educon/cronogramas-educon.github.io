@@ -1,4 +1,4 @@
-import { esc } from './ui.js';
+import { esc, aviso } from './ui.js';
 import { fechaLarga, cambioVigente, cap, ahora, hoyISO } from './utils-fecha.js';
 
 const clave = (c) => `cronograma:visto:${document.documentElement.dataset.curso || 'curso'}:${c.id}:${c.cambio.detectadoEn}`;
@@ -18,8 +18,8 @@ export function renderAvisos(el, clases, cfg, t, canceladas = []) {
   if (!cs.length && !ca.length) { el.hidden = true; el.innerHTML = ''; return; }
   el.hidden = false;
   el.innerHTML = `<div class="dentro"><ul>${ca.map((c) =>
-    `<li>Clase cancelada: la ${esc(cap(c.clase.toLowerCase()))}${c.fecha ? ` del ${esc(fechaLarga(c.fecha))}` : ''} no se dicta</li>`).join('')}${cs.map((c) =>
-    `<li>Cambio de fecha: la ${esc(cap(c.clase.toLowerCase()))} pasó del ${esc(fechaLarga(c.cambio.fechaAnterior))} al ${esc(fechaLarga(c.fecha))}</li>`).join('')}</ul>
+    aviso('urgente', `La ${esc(cap(c.clase.toLowerCase()))}${c.fecha ? ` del ${esc(fechaLarga(c.fecha))}` : ''} no se dicta`, { tag: 'li', rotulo: 'Clase cancelada' })).join('')}${cs.map((c) =>
+    aviso('cambio', `La ${esc(cap(c.clase.toLowerCase()))} pasó del ${esc(fechaLarga(c.cambio.fechaAnterior))} al ${esc(fechaLarga(c.fecha))}`, { tag: 'li' })).join('')}</ul>
     <button class="btn" type="button" data-entendido>Entendido</button></div>`;
   el.querySelector('[data-entendido]').onclick = () => {
     const marcar = (k) => { try { localStorage.setItem(k, '1'); } catch { /* sin almacenamiento: el aviso vuelve al recargar */ } };
