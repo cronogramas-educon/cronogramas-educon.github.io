@@ -46,6 +46,7 @@
   .rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
   .tarjeta{background:#fff;border:1px solid var(--linea);border-radius:var(--r);padding:18px 18px 16px}
   .tarjeta h3{margin:0 0 6px;font-size:18px;color:var(--marino)}
+  h3.sub{margin:28px 0 8px;font-size:20px;color:var(--marino)}
   .tarjeta p{margin:0;color:var(--tinta-2);font-size:15.5px}
   .flujo{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:18px 0}
   .flujo div{flex:1 1 150px;background:var(--marino);color:#fff;border-radius:12px;padding:14px 14px;font-weight:600;font-size:15px;position:relative}
@@ -157,6 +158,16 @@
     <div class="tarjeta"><h3>Un docente no asistió</h3><p>Escribe su nombre en <code>Docente que no asistió</code>, igual que en Profesor. Esas horas no se le pagan. Si otro docente lo reemplazó, escribe su nombre en <code>Reemplazo</code> y las horas pasan a esa persona. Si la clase no se dictó, elige además <code>Cancelada</code> en Situación. Estos datos no aparecen en la página de estudiantes.</p></div>
     <div class="tarjeta"><h3>Cambiar el enlace de Teams</h3><p>Pega el enlace nuevo en Link de reunión y guarda. El botón «Unirme en Teams» se actualiza solo.</p></div>
   </div>
+  <h3 class="sub">Avisar al grupo del curso</h3>
+  <p class="lead">Cuando una clase cambia de fecha o se cancela, no todos los estudiantes vuelven a abrir la página. Por eso el sitio de administración deja listo <b>un solo mensaje por curso</b> para su grupo, con todos los cambios juntos.</p>
+  <ol class="pasos">
+    <li><b>Abre el aviso.</b> En el sitio de administración, sección <b>Cambios de fecha y avisos al grupo</b>. El menú muestra cuántos avisos faltan.</li>
+    <li><b>Revisa y copia.</b> Lee el mensaje y pulsa <b>Copiar mensaje</b>. Pégalo en el grupo del curso.</li>
+    <li><b>Confirma que ya lo enviaste.</b> Pulsa <b>Ya lo envié al grupo</b> y, cuando el botón cambie a «Confirmar», pulsa otra vez. Así no se marca por error.</li>
+    <li><b>Si no hace falta avisar</b> (por ejemplo, el cambio es de una clase que ya conocen), usa <b>No hace falta avisar</b>, también con doble confirmación.</li>
+  </ol>
+  <div class="caja ok"><strong>Nada se envía solo y nadie lo repite.</strong>La confirmación se comparte con todo el equipo y el aviso no vuelve a aparecer hasta que haya otro cambio. Si cambian varias clases a la vez, sale un solo mensaje y no uno por clase.</div>
+  <div class="caja clave"><strong>Quien se suscribió al calendario se entera solo, pero con demora.</strong>Google Calendar puede tardar entre 12 y 24 horas. Quien descargó el archivo una sola vez no se entera nunca, y por eso este aviso es la forma de llegar a todos.</div>
 </section>
 
 <section id="asistencia">
