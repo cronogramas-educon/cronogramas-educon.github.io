@@ -3,7 +3,7 @@
 import { put, list } from '@vercel/blob';
 import { timingSafeEqual } from 'node:crypto';
 
-const RUTA = 'cierres.json', PASOS = ['cert', 'enc', 'horas'], MAX_CURSOS = 300;
+const RUTA = 'cierres.json', PASOS = ['cert', 'enc', 'horas', 'informe'], MAX_CURSOS = 300;
 const igual = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 
 async function leer() {

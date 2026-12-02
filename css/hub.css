@@ -616,3 +616,9 @@
 .arc-marca input { appearance: auto; -webkit-appearance: checkbox; background: #fff; }
 .arc-detalle .cierre-cols { margin-top: 10px; }
 .arc { color-scheme: light; }
+
+/* paso del informe de gestión: qué viene escrito y qué falta */
+.informe-listas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 10px 0; }
+.informe-listas h6 { margin: 0 0 6px; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2, inherit); }
+.informe-listas ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; font-size: .9rem; }
+.arc-cuerpo mark { background: #fde047; color: #1a1a1a; padding: 0 4px; border-radius: 3px; }

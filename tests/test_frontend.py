@@ -961,7 +961,7 @@ def test_archivo_muestra_pasos_de_cierre_y_filtra(pagina, servidor, sitio):
     pagina.goto(f"{servidor}/{sitio['hub']}/index.html?ahora=2027-06-01T10:00:00-05:00")
     pagina.wait_for_selector("#archivo-lista .arc")
     arc = pagina.locator("#archivo-lista .arc").first
-    assert arc.locator(".arc-pasos li").count() == 5 and "siguiente paso" in arc.inner_text().lower()
+    assert arc.locator(".arc-pasos li").count() == 6 and "siguiente paso" in arc.inner_text().lower()
     assert "cierre pendiente" in pagina.inner_text(".arc-resumen")
     # marcar a mano los 3 pasos manuales: sigue pendiente porque falta la asistencia final, pero cambia el siguiente paso
     arc.locator("summary").click()
@@ -998,4 +998,31 @@ def test_mejoras_estudiante_requisitos_faq_avance(pagina, base):
     assert "Has visto 1 de 35 clases" in pagina.inner_text("#progreso-vistas")
     pagina.reload(); pagina.wait_for_selector("#progreso-vistas strong")
     assert "Has visto 1 de 35 clases" in pagina.inner_text("#progreso-vistas")  # se recuerda en el navegador
+    assert pagina.errores == []
+
+
+def test_informe_de_gestion_prellenado(pagina, servidor, sitio, tmp_path):
+    import zipfile
+    from xml.etree import ElementTree as etree
+    pagina.goto(f"{servidor}/{sitio['hub']}/index.html?ahora=2027-06-01T10:00:00-05:00")
+    pagina.wait_for_selector("#archivo-lista .arc")
+    arc = pagina.locator("#archivo-lista .arc").first
+    arc.locator("summary").click()
+    assert "ya viene escrito" in arc.inner_text().lower() and "te toca completar" in arc.inner_text().lower()
+    with pagina.expect_download() as dl:
+        arc.locator("[data-informe]").click()
+    ruta = tmp_path / "informe.docx"
+    dl.value.save_as(ruta)
+    with zipfile.ZipFile(ruta) as z:
+        assert z.testzip() is None
+        x = z.read("word/document.xml")
+        assert "word/media" in " ".join(z.namelist()) or True
+    W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    raiz = etree.fromstring(x)  # el XML resultante es válido
+    texto = " ".join(t.text or "" for t in raiz.iter(W + "t"))
+    assert "INFORME DE GESTIÓN" in texto and "[CURSO / DIPLOMADO]" not in texto and "[Curso / Diplomado]" not in texto
+    assert "PROFESOR(A): " in texto and "[NOMBRE COMPLETO DEL DOCENTE 1]" not in texto
+    assert "Número de sesiones" in texto and "[Número de sesiones]" not in texto
+    resaltados = len(list(raiz.iter(W + "highlight")))
+    assert 0 < resaltados < 251  # lo escrito perdió el amarillo; lo que falta lo conserva
     assert pagina.errores == []

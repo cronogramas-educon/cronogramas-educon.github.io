@@ -5,6 +5,7 @@ import { horario } from './ui.js';
 import { CLASES_ENCUESTA, urgentes, clasesDelDia, mensajeWhatsapp, mensajeEncuesta, faseEncuesta, agruparUrgentes, sinGuardar, salud, agenda, choques, reportes, horasTxt, csv } from './hub-analisis.js';
 import { resumenAsistencia, bandeja, htmlBandeja, htmlAsistenciaCurso, cierre, htmlCierre, htmlResultadosCierre, filasCierre, TITULOS_CIERRE } from './hub-asistencia.js';
 import { buscar, htmlResultados } from './hub-buscador.js';
+import { construirInforme, resumenInforme, nombreArchivoInforme } from './hub-informe.js';
 import { fila, indicadores, htmlIndicadores, htmlMatriz, guardadoTxt } from './hub-panorama.js';
 
 const $ = (id) => document.getElementById(id);
@@ -169,13 +170,13 @@ function resumen(rs, archivados) {
   $('resumen').innerHTML = `<strong>${rs.length} ${rs.length === 1 ? 'curso activo' : 'cursos activos'}.</strong> ${en} en curso, ${por} por empezar${sin ? `, ${sin} sin cronograma` : ''}.${archivados ? ` ${archivados} en el archivo.` : ''}${errores ? ` <span class="mal">${errores} con error al leer el Excel.</span>` : ''}`;
 }
 
-/** Archivo: cursos terminados. Cada uno tiene 5 pasos de cierre; los pendientes salen primero y el siguiente paso se ve sin abrir nada. */
-const PASOS_ARC = [['clases', 'Clases'], ['asist', 'Asistencia'], ['cert', 'Certificados'], ['enc', 'Encuesta'], ['horas', 'Horas docentes']];
-const SIGUIENTE_ARC = { clases: 'terminar de dictar las clases', asist: 'completar la asistencia en el Excel', cert: 'enviar los certificados', enc: 'enviar la encuesta de satisfacción', horas: 'revisar las horas de los docentes' };
+/** Archivo: cursos terminados. Cada uno tiene 6 pasos de cierre; los pendientes salen primero y el siguiente paso se ve sin abrir nada. */
+const PASOS_ARC = [['clases', 'Clases'], ['asist', 'Asistencia'], ['cert', 'Certificados'], ['enc', 'Encuesta'], ['horas', 'Horas docentes'], ['informe', 'Informe de gestión']];
+const SIGUIENTE_ARC = { clases: 'terminar de dictar las clases', asist: 'completar la asistencia en el Excel', cert: 'enviar los certificados', enc: 'enviar la encuesta de satisfacción', horas: 'revisar las horas de los docentes', informe: 'preparar el informe de gestión' };
 let ultimosArchivo = [], filtroArc = 'todos';
 function estadoCierre(r) {
   const k = r.asis && cierre(r), mias = marcasCierre[r.c.id] ?? {};
-  const ok = { clases: r.hechas === r.d.clases.length, asist: !!k?.definitivo, cert: !!mias.cert, enc: !!mias.enc, horas: !!mias.horas };
+  const ok = { clases: r.hechas === r.d.clases.length, asist: !!k?.definitivo, cert: !!mias.cert, enc: !!mias.enc, horas: !!mias.horas, informe: !!mias.informe };
   const siguiente = PASOS_ARC.find(([id]) => !ok[id])?.[0] ?? '';
   const hechos = PASOS_ARC.filter(([id]) => ok[id]).length;
   return { ok, k, fe: faseEncuesta(r), siguiente, hechos, cerrado: hechos === PASOS_ARC.length };
@@ -184,6 +185,15 @@ const hace = (iso) => {
   const n = Math.round((Date.parse(`${hoyISO(ahora())}T12:00:00Z`) - Date.parse(`${iso}T12:00:00Z`)) / 864e5);
   return n <= 0 ? 'hoy' : n === 1 ? 'ayer' : `hace ${n} días`;
 };
+/** Paso del informe de gestión: qué viene ya escrito, qué falta, y los botones para descargarlo prellenado y la guía. */
+function htmlInforme(r) {
+  const { lleva, falta, definitivo } = resumenInforme(r);
+  return `<p>Descarga el informe con lo que el sitio ya sabe de este curso. Lo que debes completar queda <mark>resaltado en amarillo</mark>.</p>
+    ${definitivo ? '' : `<p class="nota">La asistencia todavía no es definitiva, así que las cifras de participantes pueden cambiar. Vuelve a descargarlo cuando esté completa.</p>`}
+    <div class="informe-listas"><div><h6>Ya viene escrito</h6><ul>${lleva.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div><div><h6>Te toca completar</h6><ul>${falta.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+    <p class="acciones-registro"><button class="btn rojo" type="button" data-informe="${esc(r.c.id)}">${ic('arrow-up-right')}<span>Descargar informe prellenado</span></button> <a class="btn" href="informe/Guia_para_diligenciar_el_informe.docx" download><span>Guía para diligenciarlo</span></a></p>
+    <p class="nota informe-estado" data-informe-estado="${esc(r.c.id)}" role="status"></p>`;
+}
 function pasosArchivo(r, e, i) {
   const { d } = r, fin = d.clases.at(-1)?.fecha ?? d.meta.fin, k = e.k, url = r.c.encuesta || encuestaUrl;
   const marca = (id, titulo) => `<label class="arc-marca"><input type="checkbox" data-cierre-marca="${esc(r.c.id)}|${id}"${e.ok[id] ? ' checked' : ''}><strong>${esc(titulo)}</strong></label>`;
@@ -199,6 +209,7 @@ function pasosArchivo(r, e, i) {
       <p class="acciones-registro"><button class="btn rojo" type="button" data-copiar-msj="arc-msj-${i}">${ic('link-simple')}<span>Copiar mensaje</span></button>${url ? ` <a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span>Abrir encuesta</span>${ic('arrow-up-right')}</a>` : ''}</p>
       ${url ? '' : '<p class="nota">Este curso no tiene enlace de encuesta. Pégalo en la columna «Encuesta de satisfacción» del Registro de cursos.</p>'}`)}
     ${paso('horas', marca('horas', 'Horas de los docentes revisadas'), '<p>Revisa las horas de cada docente en Reportes y descarga el reporte.</p><p><a class="btn" href="#reportes"><span>Ir a Reportes</span></a></p>')}
+    ${paso('informe', marca('informe', 'Informe de gestión entregado'), htmlInforme(r))}
   </ol>`;
 }
 function tarjetaArchivo(r, i, abiertos) {
@@ -341,6 +352,29 @@ const csvReporte = () => {
     ...r.cursos.map((e) => ['Curso', e.nombre, e.periodo, e.clases, h(e), e.estimadas, Math.round(e.hechas * 10) / 10, '', '']),
     ...r.meses.map((e) => ['Mes', e.k, '', e.clases, h(e), e.estimadas, Math.round(e.hechas * 10) / 10, '', ''])]);
 };
+
+async function bajarInforme(id, estadoEl) {
+  const r = ultimosArchivo.find((x) => x.c.id === id);
+  if (!r) return;
+  const dec = (t) => { estadoEl.textContent = t; };
+  dec('Preparando el informe…');
+  try {
+    const [plantilla, cambios] = await Promise.all([
+      fetch('informe/Plantilla_Informe_de_gestion.docx').then((x) => { if (!x.ok) throw new Error('No se pudo abrir la plantilla del informe.'); return x.arrayBuffer(); }),
+      r.c.tieneCambios ? fetch(`cambios/${id}.json`).then((x) => (x.ok ? x.json() : { cambios: [] })).catch(() => ({ cambios: [] })) : { cambios: [] },
+    ]);
+    const blob = await construirInforme(r, plantilla, cambios.cambios);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = nombreArchivoInforme(r);
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    dec('Listo. Ábrelo en Word y completa lo resaltado en amarillo; al terminar, quita el resaltado y actualiza la tabla de contenido.');
+  } catch (e) { dec(`No se pudo armar el informe. ${e.message}`); }
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-informe]');
+  if (b) bajarInforme(b.dataset.informe, b.closest('.arc-cuerpo').querySelector('[data-informe-estado]'));
+});
 
 async function pintar(meta) {
   await marcasNube();
