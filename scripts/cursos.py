@@ -403,6 +403,13 @@ def preparar_vercel(salida, reg, raiz):
         if not c["id"].startswith("prueba"):
             cfg["redirects"].append({"source": f"/{c['id']}/", "destination": f"/{sitio_ruta(c)}/", "permanent": False})
     (salida / "vercel.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+    # pasos de cierre compartidos: función + almacén Blob (el hub solo los usa si ve esta marca)
+    (salida / "api").mkdir()
+    shutil.copy(raiz / "vercel-api/cierres.js", salida / "api/cierres.js")
+    shutil.copy(raiz / "vercel-api/package.json", salida / "package.json")
+    hub = salida / "g" / reg["global"]["adminCodigo"] / "index.html"
+    if hub.exists():
+        hub.write_text(hub.read_text(encoding="utf-8").replace("</head>", '<meta name="cierres-api" content="/api/cierres">\n</head>', 1), encoding="utf-8")
 
 
 def armar_sitio(salida, version="dev", raiz=RAIZ, redirigir=False, vercel=False):

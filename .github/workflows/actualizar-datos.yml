@@ -218,4 +218,7 @@ jobs:
 
       - name: Publicar en Vercel
         if: env.VERCEL_TOKEN != ''
-        run: npx --yes vercel@66.6.0 deploy _sitio --prod --yes --token "$VERCEL_TOKEN"
+        env:
+          ADMIN_CODIGO: ${{ secrets.ADMIN_CODIGO }}
+        # HUB_CODIGO llega a la función de pasos de cierre solo en tiempo de ejecución (no queda en el sitio estático)
+        run: npx --yes vercel@66.6.0 deploy _sitio --prod --yes --token "$VERCEL_TOKEN" --env HUB_CODIGO="$ADMIN_CODIGO"

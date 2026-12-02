@@ -971,3 +971,12 @@ def test_archivo_muestra_pasos_de_cierre_y_filtra(pagina, servidor, sitio):
     assert pagina.locator("#archivo-lista .arc").count() == 2 and pagina.errores == []
 
 
+
+
+def test_hub_sin_marca_de_nube_no_llama_a_la_api(pagina, servidor, sitio):
+    """Fuera de Vercel (sin la meta cierres-api) el hub no pide /api/cierres: las marcas quedan en el navegador."""
+    pedidos = []
+    pagina.on("request", lambda r: pedidos.append(r.url))
+    abrir_hub(pagina, servidor, sitio, "2026-12-02")
+    assert not [u for u in pedidos if "/api/cierres" in u]
+    assert pagina.errores == []

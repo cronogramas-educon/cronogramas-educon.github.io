@@ -66,6 +66,21 @@ const LLAVE_CIERRE = 'cierre-curso';
 const leerCierre = () => { try { return JSON.parse(localStorage.getItem(LLAVE_CIERRE) || '{}'); } catch { return {}; } };
 const guardarCierre = (o) => { try { localStorage.setItem(LLAVE_CIERRE, JSON.stringify(o)); } catch { /* sin almacenamiento: la marca dura mientras la página esté abierta */ } };
 let marcasCierre = leerCierre();
+/** En Vercel los pasos marcados se comparten por /api/cierres; en otros sitios (o sin conexión) quedan solo en este navegador. */
+const apiCierres = document.querySelector('meta[name="cierres-api"]')?.content, codigoHub = location.pathname.match(/\/g\/([^/]+)\//)?.[1];
+let cierresEnNube = false;
+async function marcasNube() {
+  if (!apiCierres || !codigoHub) return;
+  try {
+    const r = await fetch(`${apiCierres}?h=${encodeURIComponent(codigoHub)}`, { cache: 'no-store' });
+    if (!r.ok) return;
+    marcasCierre = await r.json(); guardarCierre(marcasCierre); cierresEnNube = true;
+  } catch { /* sin conexión: se siguen usando las marcas de este navegador */ }
+}
+async function enviarMarca(curso, paso, valor) {
+  if (!cierresEnNube) return;
+  try { await fetch(`${apiCierres}?h=${encodeURIComponent(codigoHub)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ curso, paso, valor }) }); } catch { /* queda guardado aquí; se reintenta al marcar de nuevo */ }
+}
 function listaCierre(r) {
   const d = r.d;
   if (!d?.clases.length) return '';
@@ -197,7 +212,7 @@ function tarjetaArchivo(r, i, abiertos) {
     <details class="arc-detalle"${abiertos.has(r.c.id) ? ' open' : ''}><summary><span>Ver el cierre paso a paso</span><span class="asis-abrir" aria-hidden="true"></span></summary>
       <h5>Pasos</h5>${pasosArchivo(r, e, i)}
       ${e.k ? `<h5>Resultado de asistencia</h5>${htmlResultadosCierre(r)}` : ''}
-      <p class="nota">Los pasos que marcas a mano se guardan solo en este navegador.</p></details></article>`;
+      <p class="nota">${cierresEnNube ? 'Los pasos que marcas se comparten con todo el equipo.' : 'Los pasos que marcas a mano se guardan solo en este navegador.'}</p></details></article>`;
 }
 function archivo(rs) {
   ultimosArchivo = rs;
@@ -328,6 +343,7 @@ const csvReporte = () => {
 };
 
 async function pintar(meta) {
+  await marcasNube();
   formBienvenida = meta.formularioBienvenida || '';
   preguntasBienv = meta.preguntasBienvenida || {};
   encuestaUrl = meta.encuestaSatisfaccion || '';
@@ -509,6 +525,7 @@ async function arrancar() {
     const [curso, paso] = m.dataset.cierreMarca.split('|');
     marcasCierre[curso] = { ...marcasCierre[curso], [paso]: m.checked };
     guardarCierre(marcasCierre);
+    enviarMarca(curso, paso, m.checked);
     if (m.closest('[data-arc]')) { archivo(ultimosArchivo); return; }
     const det = m.closest('details'), pasos = [...det.querySelectorAll('.paso')], n = pasos.filter((x) => x.classList.contains('ok') || x.querySelector('input:checked')).length;
     det.querySelector('summary small').textContent = `${n} de ${pasos.length} pasos listos`;
