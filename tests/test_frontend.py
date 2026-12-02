@@ -940,5 +940,5 @@ def test_hub_recordatorio_de_encuesta_por_curso(pagina, servidor, sitio):
     # cada curso en marcha trae su mensaje con enlace o el aviso de que falta la encuesta
     for t in pagina.locator("#enc-lista .msj-clase").all():
         txt = t.inner_text()
-        assert "🔗 Encuesta: https://" in txt or "aún no tiene encuesta" in txt
+        assert "encuesta de satisfacción del" in txt and "http" not in txt.split("Copiar")[0].split("\n", 1)[1]
     assert pagina.errores == []

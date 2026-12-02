@@ -361,6 +361,10 @@
 
 /* ---- Mensaje del día para WhatsApp ---- */
 .msj-clase { margin: 14px 0; padding: 16px 18px; background: var(--paper); color: var(--ink); border-radius: var(--r-tag); box-shadow: var(--sombra-chica); }
+.msj-clase .btn { padding: 10px 14px; font-size: .86rem; border-color: var(--ink-2); color: var(--ink); }
+.msj-clase .btn:hover { background: var(--paper-2); border-color: var(--ink); }
+.msj-clase .btn.rojo { background: var(--red); border-color: var(--red); color: #fff; }
+.msj-clase .btn.rojo:hover { background: var(--red-hot); border-color: var(--red-hot); }
 .msj-clase h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 8px; }
 .msj-clase h3 small { color: var(--ink-2); font-weight: 600; }
 .msj-texto { margin: 10px 0; padding: 14px 16px; border-radius: 10px; background: var(--felt); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }

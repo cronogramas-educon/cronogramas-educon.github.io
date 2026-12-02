@@ -145,11 +145,11 @@ export function clasesDelDia(rs, iso) {
   return clases(rs).filter(({ c }) => c.fecha === iso).sort((a, b) => a.c.inicio.localeCompare(b.c.inicio));
 }
 
-/** Recordatorio para el grupo de WhatsApp para que respondan la encuesta de satisfacción del curso. */
-export function mensajeEncuesta(curso, url) {
+/** Recordatorio para el grupo de WhatsApp para que respondan la encuesta de satisfacción del curso. Sin enlace: el PAT pega el de su encuesta al final. */
+export function mensajeEncuesta(curso) {
   return ['Hola 😁', 'Espero que se encuentren muy bien.',
     `👉🏼 Les recuerdo diligenciar la encuesta de satisfacción del ${curso.programaCorto}. Es anónima, toma unos 5 minutos y su opinión nos ayuda a mejorar cada programa.`,
-    `🔗 Encuesta: ${url}`, '¡Muchas gracias por su tiempo! 🤓'].join('\n');
+    '¡Muchas gracias por su tiempo! 🤓'].join('\n');
 }
 
 /** Mensaje para el grupo de WhatsApp de la clase (plantilla 3 del equipo) con los datos del Excel. `cuando` es 'hoy' o 'mañana'. Lo que falta sale como «Por confirmar» y se devuelve en `faltan`. */

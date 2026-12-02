@@ -76,7 +76,7 @@ function listaCierre(r) {
   const mias = marcasCierre[r.c.id] ?? {};
   const hechos = auto.filter(([ok]) => ok).length + manual.filter(([id]) => mias[id]).length, total = auto.length + manual.length;
   const url = r.c.encuesta || encuestaUrl;
-  const msj = url ? mensajeEncuesta(r.c, url) : '';
+  const msj = url ? mensajeEncuesta(r.c) : '';
   return `<details class="curso-asis curso-cierre" data-cierre-lista="${esc(r.c.id)}"><summary><span class="ca-texto"><strong>Cierre del curso</strong><small>${hechos} de ${total} pasos listos</small></span><span class="asis-abrir" aria-hidden="true"></span></summary>
     <div class="asis-detalle"><div class="lista-cierre">${auto.map(([ok, t]) => `<p class="paso ${ok ? 'ok' : 'pend'}">${ok ? ic('check') : ic('warning')}<span>${esc(t)}</span></p>`).join('')}
     ${manual.map(([id, t]) => `<p class="paso"><label><input type="checkbox" data-cierre-marca="${esc(r.c.id)}|${id}"${mias[id] ? ' checked' : ''}><span>${esc(t)}</span></label></p>`).join('')}</div>
@@ -214,10 +214,10 @@ function seccionEncuestas(rs) {
   const xs = rs.filter((r) => r.estado === 'en-curso' || r.estado === 'terminado');
   $('enc-lista').innerHTML = xs.length ? xs.map((r, i) => {
     const url = r.c.encuesta || encuestaUrl;
-    return `<article class="msj-clase"><h3>${esc(r.c.programaCorto)}<small>${ETIQ[r.estado]}</small></h3>${url
-      ? `<pre class="msj-texto" id="enc-${i}">${esc(mensajeEncuesta(r.c, url))}</pre>
-      <p class="acciones-registro"><button class="btn rojo" type="button" data-copiar-msj="enc-${i}">${ic('link-simple')}<span>Copiar mensaje</span></button> <a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${ic('arrow-up-right')}<span>Abrir encuesta</span></a></p>`
-      : `<p class="alerta" role="alert">${ic('warning')}<span>Este curso aún no tiene encuesta. Duplica la plantilla en Forms, ajusta los nombres y pega el enlace en la columna «Encuesta de satisfacción» del Registro de cursos.</span></p>`}</article>`;
+    return `<article class="msj-clase"><h3>${esc(r.c.programaCorto)}<small>${ETIQ[r.estado]}</small></h3>
+      <pre class="msj-texto" id="enc-${i}">${esc(mensajeEncuesta(r.c))}</pre>
+      <p class="acciones-registro"><button class="btn rojo" type="button" data-copiar-msj="enc-${i}">${ic('link-simple')}<span>Copiar mensaje</span></button>${url ? ` <a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span>Abrir encuesta</span>${ic('arrow-up-right')}</a>` : ''}</p>
+      ${url ? '' : `<p class="nota">Este curso aún no tiene encuesta. Duplica la plantilla, ajusta los nombres y pega su enlace en el Registro de cursos.</p>`}</article>`;
   }).join('') : '<p class="nota">No hay cursos en marcha ni terminados.</p>';
 }
 
@@ -269,6 +269,7 @@ async function pintar(meta) {
   formBienvenida = meta.formularioBienvenida || '';
   preguntasBienv = meta.preguntasBienvenida || {};
   encuestaUrl = meta.encuestaSatisfaccion || '';
+  if (meta.plantillaEncuesta) { $('enc-plantilla-a').href = meta.plantillaEncuesta; $('enc-plantilla').hidden = false; }
   const rs = await Promise.all(meta.cursos.map(async (c) => {
     const [d, error, asis, nov] = await Promise.all([c.tieneDatos && traer(`${new URL(`${c.ruta}/data/data.json`, BASE)}`), c.tieneError && traer(`${new URL(`${c.ruta}/estado/error.json`, BASE)}`), c.tieneAsistencia && traer(`asistencia/${c.id}.json`), c.tieneNovedades && traer(`novedades/${c.id}.json`)]);
     return Object.assign(analizar(c, d, error), { asis: asis || null, novedades: nov || [] });
