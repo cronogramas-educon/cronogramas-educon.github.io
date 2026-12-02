@@ -120,19 +120,26 @@ export function cierre(r) {
 
 const numeros = (lista) => (lista.length ? lista.slice().sort((p, q) => p.n - q.n).map((x) => `${nombre(x)} (N.º ${x.n})`).join(', ') : 'Nadie');
 
+/** Resultado de asistencia de un curso terminado: quién aprueba, quién no y quién está por definir. Sin envoltorio, para usarlo en el archivo y en la tarjeta. */
+export function htmlResultadosCierre(r) {
+  const k = cierre(r);
+  const { asis: a } = r;
+  const avisoProv = k.definitivo ? '' : aviso('revisar', `El resultado es provisional: ${a.dictadas < a.programadas ? `faltan por dictar o marcar ${a.programadas - a.dictadas} ${a.programadas - a.dictadas === 1 ? 'clase' : 'clases'} en el Excel de asistencia` : 'hay casillas sin marcar en el Excel de asistencia'}. Cuando estén completas, esta lista se actualiza sola.`);
+  return `${avisoProv}
+      <div class="cierre-cols"><div class="cierre-col aprueba"><h4>Aprueban <span>${k.aprueban.length}</span></h4><p>${numeros(k.aprueban)}</p></div>
+        <div class="cierre-col no-aprueba"><h4>No aprueban <span>${k.noAprueban.length}</span></h4><p>${numeros(k.noAprueban)}</p></div>
+        ${k.porDefinir.length ? `<div class="cierre-col por-definir"><h4>Por definir <span>${k.porDefinir.length}</span></h4><p>${numeros(k.porDefinir)}</p></div>` : ''}</div>
+      <p class="nota">El número es el de la lista en el Excel de asistencia. Para certificar hacen falta ${a.programadas - a.permitidas} de ${a.programadas} clases.</p>`;
+}
+
 export function htmlCierre(r) {
   const k = cierre(r);
-  const { c, asis: a } = r;
-  const avisoProv = k.definitivo ? '' : aviso('revisar', `El resultado es provisional: ${a.dictadas < a.programadas ? `faltan por dictar o marcar ${a.programadas - a.dictadas} ${a.programadas - a.dictadas === 1 ? 'clase' : 'clases'} en el Excel de asistencia` : 'hay casillas sin marcar en el Excel de asistencia'}. Cuando estén completas, esta lista se actualiza sola.`);
+  const { c } = r;
   return `<details class="asis-fila cierre ${k.definitivo ? 'verde' : 'ambar'}" data-curso="${esc(c.id)}"><summary class="asis-resumen-fila"><span class="asis-punto"></span>
     <span class="asis-curso"><strong>${esc(c.programaCorto)}</strong><small>${esc(etiquetaPeriodo(c))}${r.estado === 'terminado' ? ', terminado' : ''}</small></span>
     <span class="asis-avance">${k.aprueban.length} aprueban<small>${k.noAprueban.length} no aprueban</small></span>
     <span class="asis-prom">${k.definitivo ? '<span class="asis-ok-mini">Resultado final</span>' : '<span class="est-asis atencion">Provisional</span>'}</span><span></span><span class="asis-abrir" aria-hidden="true"></span></summary>
-    <div class="asis-detalle">${avisoProv}
-      <div class="cierre-cols"><div class="cierre-col aprueba"><h4>Aprueban <span>${k.aprueban.length}</span></h4><p>${numeros(k.aprueban)}</p></div>
-        <div class="cierre-col no-aprueba"><h4>No aprueban <span>${k.noAprueban.length}</span></h4><p>${numeros(k.noAprueban)}</p></div>
-        ${k.porDefinir.length ? `<div class="cierre-col por-definir"><h4>Por definir <span>${k.porDefinir.length}</span></h4><p>${numeros(k.porDefinir)}</p></div>` : ''}</div>
-      <p class="nota">El número es el de la lista en el Excel de asistencia. Para certificar hacen falta ${a.programadas - a.permitidas} de ${a.programadas} clases.</p>
+    <div class="asis-detalle">${htmlResultadosCierre(r)}
       <p><button class="btn" type="button" data-cierre="${esc(c.id)}">${ic('arrow-up-right')}<span>Descargar para certificación</span></button></p></div></details>`;
 }
 

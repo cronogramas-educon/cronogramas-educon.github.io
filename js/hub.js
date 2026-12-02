@@ -3,7 +3,7 @@ import { esc, rangos, ic, norm, contar, aviso } from './ui.js';
 import { addDias, ahora, estadoClase, fechaLarga, fechaLargaAnio, haceCuanto, cambioVigente, cap, hoyISO, mesAnio } from './utils-fecha.js';
 import { horario } from './ui.js';
 import { CLASES_ENCUESTA, urgentes, clasesDelDia, mensajeWhatsapp, mensajeEncuesta, faseEncuesta, agruparUrgentes, sinGuardar, salud, agenda, choques, reportes, horasTxt, csv } from './hub-analisis.js';
-import { resumenAsistencia, bandeja, htmlBandeja, htmlAsistenciaCurso, cierre, htmlCierre, filasCierre, TITULOS_CIERRE } from './hub-asistencia.js';
+import { resumenAsistencia, bandeja, htmlBandeja, htmlAsistenciaCurso, cierre, htmlCierre, htmlResultadosCierre, filasCierre, TITULOS_CIERRE } from './hub-asistencia.js';
 import { buscar, htmlResultados } from './hub-buscador.js';
 import { fila, indicadores, htmlIndicadores, htmlMatriz, guardadoTxt } from './hub-panorama.js';
 
@@ -154,16 +154,65 @@ function resumen(rs, archivados) {
   $('resumen').innerHTML = `<strong>${rs.length} ${rs.length === 1 ? 'curso activo' : 'cursos activos'}.</strong> ${en} en curso, ${por} por empezar${sin ? `, ${sin} sin cronograma` : ''}.${archivados ? ` ${archivados} en el archivo.` : ''}${errores ? ` <span class="mal">${errores} con error al leer el Excel.</span>` : ''}`;
 }
 
-/** Cursos terminados: pasan solos al archivo, agrupados por periodo, con su página en modo lectura. */
+/** Archivo: cursos terminados. Cada uno tiene 5 pasos de cierre; los pendientes salen primero y el siguiente paso se ve sin abrir nada. */
+const PASOS_ARC = [['clases', 'Clases'], ['asist', 'Asistencia'], ['cert', 'Certificados'], ['enc', 'Encuesta'], ['horas', 'Horas docentes']];
+const SIGUIENTE_ARC = { clases: 'terminar de dictar las clases', asist: 'completar la asistencia en el Excel', cert: 'enviar los certificados', enc: 'enviar la encuesta de satisfacción', horas: 'revisar las horas de los docentes' };
+let ultimosArchivo = [], filtroArc = 'todos';
+function estadoCierre(r) {
+  const k = r.asis && cierre(r), mias = marcasCierre[r.c.id] ?? {};
+  const ok = { clases: r.hechas === r.d.clases.length, asist: !!k?.definitivo, cert: !!mias.cert, enc: !!mias.enc, horas: !!mias.horas };
+  const siguiente = PASOS_ARC.find(([id]) => !ok[id])?.[0] ?? '';
+  const hechos = PASOS_ARC.filter(([id]) => ok[id]).length;
+  return { ok, k, fe: faseEncuesta(r), siguiente, hechos, cerrado: hechos === PASOS_ARC.length };
+}
+const hace = (iso) => {
+  const n = Math.round((Date.parse(`${hoyISO(ahora())}T12:00:00Z`) - Date.parse(`${iso}T12:00:00Z`)) / 864e5);
+  return n <= 0 ? 'hoy' : n === 1 ? 'ayer' : `hace ${n} días`;
+};
+function pasosArchivo(r, e, i) {
+  const { d } = r, fin = d.clases.at(-1)?.fecha ?? d.meta.fin, k = e.k, url = r.c.encuesta || encuestaUrl;
+  const marca = (id, titulo) => `<label class="arc-marca"><input type="checkbox" data-cierre-marca="${esc(r.c.id)}|${id}"${e.ok[id] ? ' checked' : ''}><strong>${esc(titulo)}</strong></label>`;
+  const auto = (id, titulo) => `<span class="arc-marca auto">${ic(e.ok[id] ? 'check-circle' : 'warning')}<strong>${esc(titulo)}</strong></span>`;
+  const paso = (id, cab, cuerpo) => `<li class="arc-paso${e.ok[id] ? ' ok' : ''}${e.siguiente === id ? ' sig' : ''}">${cab}<div class="arc-cuerpo">${cuerpo}</div></li>`;
+  const faltan = d.clases.length - r.hechas;
+  return `<ol class="arc-lista">
+    ${paso('clases', auto('clases', 'Clases dictadas'), `<p>${e.ok.clases ? `Se dictaron las ${d.clases.length} clases. La última fue el ${esc(fechaLarga(fin))}.` : `Faltan ${faltan} ${faltan === 1 ? 'clase' : 'clases'} por dictar.`}</p>`)}
+    ${paso('asist', auto('asist', 'Asistencia final'), `<p>${!r.asis ? 'Este curso no tiene Excel de asistencia publicado.' : e.ok.asist ? 'La asistencia final está completa: todas las clases y casillas están marcadas.' : 'Faltan clases o casillas por marcar en el Excel de asistencia. El resultado se actualiza solo al completarlas.'}</p>`)}
+    ${paso('cert', marca('cert', 'Certificados enviados'), k ? `<p>Aprueban ${k.aprueban.length}, no aprueban ${k.noAprueban.length}${k.porDefinir.length ? `, por definir ${k.porDefinir.length}` : ''}. Descarga la lista, certifica y marca el paso.</p><p><button class="btn" type="button" data-cierre="${esc(r.c.id)}">${ic('arrow-up-right')}<span>Descargar lista para certificación</span></button></p>` : '<p>Sin la lista de asistencia no hay lista para certificar.</p>')}
+    ${paso('enc', marca('enc', 'Encuesta de satisfacción enviada'), `<p>${esc(metaTxt(e.fe))} Pega el mensaje en el grupo de WhatsApp y añade al final el enlace de la encuesta.</p>
+      <pre class="msj-texto" id="arc-msj-${i}">${esc(mensajeEncuesta(r.c))}</pre>
+      <p class="acciones-registro"><button class="btn rojo" type="button" data-copiar-msj="arc-msj-${i}">${ic('link-simple')}<span>Copiar mensaje</span></button>${url ? ` <a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span>Abrir encuesta</span>${ic('arrow-up-right')}</a>` : ''}</p>
+      ${url ? '' : '<p class="nota">Este curso no tiene enlace de encuesta. Pégalo en la columna «Encuesta de satisfacción» del Registro de cursos.</p>'}`)}
+    ${paso('horas', marca('horas', 'Horas de los docentes revisadas'), '<p>Revisa las horas de cada docente en Reportes y descarga el reporte.</p><p><a class="btn" href="#reportes"><span>Ir a Reportes</span></a></p>')}
+  </ol>`;
+}
+function tarjetaArchivo(r, i, abiertos) {
+  const e = estadoCierre(r), url = urlCurso(r.c), fin = r.d.meta.fin;
+  const chip = e.cerrado ? '<span class="arc-chip ok">Cierre completo</span>' : `<span class="arc-chip pend">${e.hechos} de ${PASOS_ARC.length} pasos</span>`;
+  return `<article class="arc ${e.cerrado ? 'cerrado' : ''}" data-arc="${esc(r.c.id)}">
+    <header><div><h4>${esc(r.c.programaCorto)}</h4><p class="arc-meta">${esc(r.c.tipo)}${r.c.cohorte ? `, ${esc(r.c.cohorte)}` : ''}. Terminó el ${esc(fechaLargaAnio(fin))} (${hace(fin)}).</p></div>${chip}</header>
+    <ol class="arc-pasos" aria-label="Pasos del cierre">${PASOS_ARC.map(([id, t]) => `<li class="${e.ok[id] ? 'ok' : id === e.siguiente ? 'sig' : ''}">${e.ok[id] ? ic('check') : ''}<span>${t}</span><span class="solo-lectores">${e.ok[id] ? ', hecho' : ', pendiente'}</span></li>`).join('')}</ol>
+    <p class="arc-sig">${e.cerrado ? `${ic('check-circle')}<span>Todo listo. Este curso quedó cerrado.</span>` : `${ic('arrow-up-right')}<span><b>Siguiente paso</b> ${esc(SIGUIENTE_ARC[e.siguiente])}.</span>`}</p>
+    <div class="arc-acciones"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Abrir página${ic('arrow-up-right')}</a><button class="btn" type="button" data-copiar="${esc(url)}">${ic('link-simple')}<span>Copiar enlace</span></button></div>
+    <details class="arc-detalle"${abiertos.has(r.c.id) ? ' open' : ''}><summary><span>Ver el cierre paso a paso</span><span class="asis-abrir" aria-hidden="true"></span></summary>
+      <h5>Pasos</h5>${pasosArchivo(r, e, i)}
+      ${e.k ? `<h5>Resultado de asistencia</h5>${htmlResultadosCierre(r)}` : ''}
+      <p class="nota">Los pasos que marcas a mano se guardan solo en este navegador.</p></details></article>`;
+}
 function archivo(rs) {
+  ultimosArchivo = rs;
   $('archivo').hidden = $('nav-archivo').hidden = !rs.length;
-  const por = Map.groupBy(rs, (r) => r.c.periodo || 'Sin periodo');
-  $('archivo-lista').innerHTML = [...por].sort((a, b) => b[0].localeCompare(a[0])).map(([periodo, lista]) => `<div class="periodo"><h3>Periodo ${esc(periodo)}</h3><ul>${lista.map((r) => {
-    const url = urlCurso(r.c);
-    return `<li><span><strong>${esc(r.c.programaCorto)}</strong><small>${esc(r.c.tipo)}${r.c.cohorte ? `, ${esc(r.c.cohorte)}` : ''}, terminó el ${esc(fechaLargaAnio(r.d.meta.fin))}</small></span>
-      <a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Abrir${ic('arrow-up-right')}</a>
-      <button class="btn" type="button" data-copiar="${esc(url)}">${ic('link-simple')}<span>Copiar enlace</span></button>${listaCierre(r)}${r.asis && cierre(r) ? htmlCierre(r) : ''}</li>`;
-  }).join('')}</ul></div>`).join('');
+  const abiertos = new Set([...document.querySelectorAll('#archivo-lista details.arc-detalle[open]')].map((d) => d.closest('[data-arc]').dataset.arc));
+  const estados = new Map(rs.map((r) => [r, estadoCierre(r)]));
+  const pend = rs.filter((r) => !estados.get(r).cerrado).length, cerr = rs.length - pend;
+  const filtros = [['todos', `Todos (${rs.length})`], ['pend', `Pendientes (${pend})`], ['cerr', `Cerrados (${cerr})`]];
+  const vistos = rs.filter((r) => filtroArc === 'todos' || (filtroArc === 'pend') === !estados.get(r).cerrado);
+  const por = Map.groupBy(vistos, (r) => r.c.periodo || 'Sin periodo');
+  let n = 0;
+  $('archivo-lista').innerHTML = `<p class="arc-resumen">${pend ? `<strong>${pend} ${pend === 1 ? 'curso tiene' : 'cursos tienen'} el cierre pendiente.</strong> ${cerr ? `${cerr} ya ${cerr === 1 ? 'está cerrado' : 'están cerrados'}.` : ''}` : '<strong>Todos los cursos terminados están cerrados.</strong>'}</p>
+    <div class="arc-filtro" role="group" aria-label="Mostrar cursos">${filtros.map(([id, t]) => `<button type="button" data-arc-filtro="${id}" aria-pressed="${filtroArc === id}">${t}</button>`).join('')}</div>
+    ${vistos.length ? '' : '<p class="nota">No hay cursos en esta vista.</p>'}
+    ${[...por].sort((a, b) => b[0].localeCompare(a[0])).map(([periodo, lista]) => `<div class="arc-grupo"><h3>Periodo ${esc(periodo)}</h3>${lista.sort((a, b) => estados.get(a).cerrado - estados.get(b).cerrado || a.d.meta.fin.localeCompare(b.d.meta.fin)).map((r) => tarjetaArchivo(r, n++, abiertos)).join('')}</div>`).join('')}`;
 }
 
 /** Cómo agregar o cambiar cursos, estado del Excel de registro y carpetas que llegaron sin estar registradas. */
@@ -460,8 +509,15 @@ async function arrancar() {
     const [curso, paso] = m.dataset.cierreMarca.split('|');
     marcasCierre[curso] = { ...marcasCierre[curso], [paso]: m.checked };
     guardarCierre(marcasCierre);
+    if (m.closest('[data-arc]')) { archivo(ultimosArchivo); return; }
     const det = m.closest('details'), pasos = [...det.querySelectorAll('.paso')], n = pasos.filter((x) => x.classList.contains('ok') || x.querySelector('input:checked')).length;
     det.querySelector('summary small').textContent = `${n} de ${pasos.length} pasos listos`;
+  });
+  document.addEventListener('click', (e) => {
+    const f = e.target.closest('[data-arc-filtro]');
+    if (!f) return;
+    filtroArc = f.dataset.arcFiltro;
+    archivo(ultimosArchivo);
   });
   $('msj-cuando').onchange = () => seccionMensajes(activosVivos);
   document.addEventListener('click', async (e) => {

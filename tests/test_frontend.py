@@ -352,8 +352,8 @@ def test_curso_terminado_queda_en_modo_lectura(pagina, base):
 
 def test_sitio_base_archiva_los_cursos_terminados(pagina, servidor, sitio):
     pagina.goto(f"{servidor}/{sitio['hub']}/index.html?ahora=2027-06-01T10:00:00-05:00")
-    pagina.wait_for_selector("#archivo-lista li")
-    assert pagina.locator(".curso").count() == 0 and pagina.locator("#archivo-lista li").count() == 2
+    pagina.wait_for_selector("#archivo-lista .arc")
+    assert pagina.locator(".curso").count() == 0 and pagina.locator("#archivo-lista .arc").count() == 2
     assert "periodo 2026-2" in pagina.inner_text("#archivo-lista").lower() and "2 en el archivo" in pagina.inner_text("#resumen")
     assert pagina.errores == []
 
@@ -951,4 +951,23 @@ def test_hub_avisa_que_toca_la_encuesta_en_las_ultimas_5_clases(pagina, servidor
     pagina.evaluate("document.querySelector('#encuestas').open = true")
     assert "toca enviarla" in pagina.locator("#enc-lista .msj-clase").first.inner_text()
     assert pagina.errores == []
+
+
+
+def test_archivo_muestra_pasos_de_cierre_y_filtra(pagina, servidor, sitio):
+    pagina.goto(f"{servidor}/{sitio['hub']}/index.html?ahora=2027-06-01T10:00:00-05:00")
+    pagina.wait_for_selector("#archivo-lista .arc")
+    arc = pagina.locator("#archivo-lista .arc").first
+    assert arc.locator(".arc-pasos li").count() == 5 and "siguiente paso" in arc.inner_text().lower()
+    assert "cierre pendiente" in pagina.inner_text(".arc-resumen")
+    # marcar a mano los 3 pasos manuales: sigue pendiente porque falta la asistencia final, pero cambia el siguiente paso
+    arc.locator("summary").click()
+    for paso in ("cert", "enc", "horas"):
+        pagina.locator(f"[data-arc] input[data-cierre-marca$='|{paso}']").first.check()
+    assert pagina.locator("#archivo-lista .arc").count() == 2
+    pagina.click("[data-arc-filtro='cerr']")
+    assert pagina.locator("#archivo-lista .arc").count() == 0 and "No hay cursos en esta vista" in pagina.inner_text("#archivo-lista")
+    pagina.click("[data-arc-filtro='todos']")
+    assert pagina.locator("#archivo-lista .arc").count() == 2 and pagina.errores == []
+
 
