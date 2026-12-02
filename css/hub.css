@@ -564,3 +564,15 @@
 @media print { .video-guia { display: none; } }
 .rep-titulo { margin: 28px 0 8px; display: flex; gap: 10px; align-items: center; font-size: 1.1rem; }
 .rep-desc { color: var(--red); font-weight: 700; }
+
+/* ---- Avisos con tipo: cada tipo tiene su color, su ícono y su rótulo (el color nunca va solo) ---- */
+.aviso { --av: #E0A100; --av-bg: #FFF2CC; --av-ink: #5A3B00; display: flex; gap: .65rem; align-items: flex-start; margin: .5rem 0 0; padding: .65rem .85rem .65rem .75rem; border-radius: 8px; border-left: 5px solid var(--av); background: var(--av-bg); color: var(--av-ink); font-size: .9rem; font-weight: 600; line-height: 1.45; }
+.aviso .ic { flex: none; margin-top: .1em; font-size: 1.25em; color: var(--av); }
+.aviso-tipo { display: block; margin-bottom: .25rem; font: 800 .66rem/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--av); filter: brightness(.8); }
+.av-urgente { --av: #C8102E; --av-bg: #FDE8EB; --av-ink: #6E0A1B; }
+.av-falta { --av: #D69500; --av-bg: #FFF2CC; --av-ink: #5A3B00; }
+.av-accion { --av: #1F5FD1; --av-bg: #E4EEFF; --av-ink: #0F2F6B; }
+.av-revisar { --av: #6B4FC4; --av-bg: #EEE8FF; --av-ink: #35237A; }
+.av-ok { --av: #2E8B57; --av-bg: #DCEFE3; --av-ink: #1D5C3A; }
+.av-urgente .aviso-tipo { filter: none; }
+.alertas > .aviso { margin: 0; }

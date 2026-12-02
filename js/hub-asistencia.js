@@ -1,5 +1,5 @@
 // Asistencia en el sitio de administración. Cada estudiante se muestra solo por su número de lista («Estudiante N»); ni el nombre ni la cédula se publican (en la página del curso, el estudiante se encuentra con ella).
-import { esc, ic, rangos } from './ui.js';
+import { esc, ic, rangos, aviso } from './ui.js';
 import { ahora, estadoClase, fechaLarga } from './utils-fecha.js';
 
 export const nombre = (x) => `Estudiante ${x.n}`;
@@ -75,7 +75,7 @@ function detalle(r, t) {
     pasadas.length ? `${pasadas.length === 1 ? 'La clase' : 'Las clases'} ${rangos(pasadas.map((x) => x.id))} (${pasadas.length === 1 ? 'del' : 'desde el'} ${fechaLarga(pasadas[0].fecha)}${pasadas.length > 1 ? ` ${'hasta el'} ${fechaLarga(pasadas.at(-1).fecha)}` : ''}) ya ${pasadas.length === 1 ? 'pasó' : 'pasaron'} según el cronograma y no ${pasadas.length === 1 ? 'tiene' : 'tienen'} asistencia marcada. Si se reprogramó, cambia la fecha en el Excel del curso; si se dictó, marca la asistencia.` : '',
     a.sinCedula ? `${a.sinCedula === 1 ? 'Un estudiante no tiene' : `${a.sinCedula} estudiantes no tienen`} cédula en el Excel de asistencia, así que ${a.sinCedula === 1 ? 'no puede' : 'no pueden'} consultar su asistencia en la página del curso. Escríbela en la columna Cédula.` : '',
     a.sinMarcar ? `Hay ${a.sinMarcar} ${a.sinMarcar === 1 ? 'casilla sin marcar' : 'casillas sin marcar'} en clases ya dictadas. Las cuentas quedan incompletas hasta marcarlas con 1 o 0.` : '',
-  ].filter(Boolean).map((x) => `<p class="alerta" role="alert">${ic('warning')}<span>${x}</span></p>`).join('');
+  ].filter(Boolean).map((x) => aviso('falta', x)).join('');
   const reparto = ESTADOS_AYUDA.filter(([e]) => a.porEstado[e]).map(([e, k]) => `<i class="${k}" style="flex:${a.porEstado[e]}" title="${esc(e)}: ${a.porEstado[e]}"></i>`).join('');
   const leyenda = ESTADOS_AYUDA.filter(([e]) => a.porEstado[e]).map(([e, k, ayuda]) => `<li><span class="est-asis ${k}">${esc(e)}</span><strong>${a.porEstado[e]}</strong><small>${esc(ayuda)}</small></li>`).join('');
   const orden = [...a.lista].sort((p, q) => ESTADOS.indexOf(p.estado) - ESTADOS.indexOf(q.estado) || p.n - q.n);
@@ -123,12 +123,12 @@ const numeros = (lista) => (lista.length ? lista.slice().sort((p, q) => p.n - q.
 export function htmlCierre(r) {
   const k = cierre(r);
   const { c, asis: a } = r;
-  const aviso = k.definitivo ? '' : `<p class="alerta" role="alert">${ic('warning')}<span>El resultado es provisional: ${a.dictadas < a.programadas ? `faltan por dictar o marcar ${a.programadas - a.dictadas} ${a.programadas - a.dictadas === 1 ? 'clase' : 'clases'} en el Excel de asistencia` : 'hay casillas sin marcar en el Excel de asistencia'}. Cuando estén completas, esta lista se actualiza sola.</span></p>`;
+  const avisoProv = k.definitivo ? '' : aviso('revisar', `El resultado es provisional: ${a.dictadas < a.programadas ? `faltan por dictar o marcar ${a.programadas - a.dictadas} ${a.programadas - a.dictadas === 1 ? 'clase' : 'clases'} en el Excel de asistencia` : 'hay casillas sin marcar en el Excel de asistencia'}. Cuando estén completas, esta lista se actualiza sola.`);
   return `<details class="asis-fila cierre ${k.definitivo ? 'verde' : 'ambar'}" data-curso="${esc(c.id)}"><summary class="asis-resumen-fila"><span class="asis-punto"></span>
     <span class="asis-curso"><strong>${esc(c.programaCorto)}</strong><small>${esc(etiquetaPeriodo(c))}${r.estado === 'terminado' ? ', terminado' : ''}</small></span>
     <span class="asis-avance">${k.aprueban.length} aprueban<small>${k.noAprueban.length} no aprueban</small></span>
     <span class="asis-prom">${k.definitivo ? '<span class="asis-ok-mini">Resultado final</span>' : '<span class="est-asis atencion">Provisional</span>'}</span><span></span><span class="asis-abrir" aria-hidden="true"></span></summary>
-    <div class="asis-detalle">${aviso}
+    <div class="asis-detalle">${avisoProv}
       <div class="cierre-cols"><div class="cierre-col aprueba"><h4>Aprueban <span>${k.aprueban.length}</span></h4><p>${numeros(k.aprueban)}</p></div>
         <div class="cierre-col no-aprueba"><h4>No aprueban <span>${k.noAprueban.length}</span></h4><p>${numeros(k.noAprueban)}</p></div>
         ${k.porDefinir.length ? `<div class="cierre-col por-definir"><h4>Por definir <span>${k.porDefinir.length}</span></h4><p>${numeros(k.porDefinir)}</p></div>` : ''}</div>

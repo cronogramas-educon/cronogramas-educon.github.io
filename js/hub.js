@@ -1,5 +1,5 @@
 // Sitio base de administración: lee cursos.json (junto a esta página) y el data.json de cada curso.
-import { esc, rangos, ic, norm, contar } from './ui.js';
+import { esc, rangos, ic, norm, contar, aviso } from './ui.js';
 import { addDias, ahora, estadoClase, fechaLarga, fechaLargaAnio, haceCuanto, cambioVigente, cap, hoyISO, mesAnio } from './utils-fecha.js';
 import { horario } from './ui.js';
 import { CLASES_ENCUESTA, urgentes, clasesDelDia, mensajeWhatsapp, mensajeEncuesta, faseEncuesta, agruparUrgentes, sinGuardar, salud, agenda, choques, reportes, horasTxt, csv } from './hub-analisis.js';
@@ -55,7 +55,7 @@ function bienvenidaHtml(c, pat) {
     <div class="asis-detalle"><div class="bienv-cuerpo">${cacheBienvenida.get(c.id) ?? '<p class="nota">Cargando el mensaje…</p>'}</div>
     <p class="bienv-aviso">Se publica en el canal General del equipo de este curso. Al pulsar el botón se abre un formulario donde escribes el nombre de la gestora logística y del estudiante PAT (el PAT viene escrito si ya está en el Excel) y, si quieres, una nota adicional para ese curso. Revisa el mensaje antes de enviarlo y no lo envíes dos veces.</p>
     ${c.bienvenidaEnviada ? `<p class="bienv-enviada">${ic('check')}Ya se envió el ${esc(fechaLargaAnio(c.bienvenidaEnviada.slice(0, 10)))}. El sistema no publica una segunda vez; si de verdad hay que repetirla, avisa a quien administra el sistema.</p>`
-      : url ? `<a class="btn rojo" href="${esc(url)}" target="_blank" rel="noopener">Enviar al grupo de Teams${ic('arrow-up-right')}</a>` : '<p class="alerta">Falta configurar el formulario de envío.</p>'}</div></details>`;
+      : url ? `<a class="btn rojo" href="${esc(url)}" target="_blank" rel="noopener">Enviar al grupo de Teams${ic('arrow-up-right')}</a>` : aviso('falta', 'Falta configurar el formulario de envío.')}</div></details>`;
 }
 
 /** Frase de la meta de respuestas de la encuesta (90 % de los estudiantes). */
@@ -92,7 +92,7 @@ function listaCierre(r) {
 function encTarjeta(r) {
   const f = faseEncuesta(r);
   if (!f.toca || r.estado === 'terminado') return '';
-  return `<p class="meta-encuesta">${ic('warning')}<span>${f.restan === 1 ? 'Queda 1 clase' : `Quedan ${f.restan} clases`}: envía la encuesta de satisfacción al grupo. ${esc(metaTxt(f))}</span></p>`;
+  return aviso('accion', `${f.restan === 1 ? 'Queda 1 clase' : `Quedan ${f.restan} clases`}: envía la encuesta de satisfacción al grupo. ${esc(metaTxt(f))}`, { cls: 'meta-encuesta' });
 }
 
 function tarjeta(r) {
@@ -109,10 +109,10 @@ function tarjeta(r) {
     <p class="semaforo ${sa.nivel}" title="${esc(sa.motivo)}"><i aria-hidden="true"></i>${esc(sa.texto)}<small>${esc(sa.motivo)}</small></p>
     <header><span class="sello ${r.estado === 'en-curso' ? 'hoy' : r.estado === 'terminado' ? 'pasada' : 'proxima'}">${ETIQ[r.estado]}</span><p class="tipo">${esc(etiquetaPeriodo(c))}</p></header>
     <h3>${esc(c.programaCorto)}</h3>
-    ${error ? `<p class="alerta" role="alert">${ic('warning')}<span>El último guardado del Excel no se pudo leer y se conserva la versión anterior: ${esc(error.mensaje)}</span></p>` : ''}
+    ${error ? aviso('urgente', `El último guardado del Excel no se pudo leer y se conserva la versión anterior: ${esc(error.mensaje)}`) : ''}
     ${prox}
     ${d ? `<div class="barra" role="img" aria-label="${r.hechas} de ${d.clases.length} clases realizadas"><i style="width:${Math.round(100 * r.hechas / d.clases.length)}%"></i></div>
-    <p class="meta">${r.hechas} de ${d.clases.length} clases realizadas. ${esc(guardadoTxt(d))}.</p>${encTarjeta(r)}${sg ? `<p class="meta-viejo">${ic('warning')}<span>Desde el último guardado del Excel ya se ${sg.desde === 1 ? 'dictó 1 clase' : `dictaron ${sg.desde} clases`}. Revisa que asistencia, docentes y enlaces estén al día.</span></p>` : ''}` : ''}
+    <p class="meta">${r.hechas} de ${d.clases.length} clases realizadas. ${esc(guardadoTxt(d))}.</p>${encTarjeta(r)}${sg ? aviso('revisar', `Desde el último guardado del Excel ya se ${sg.desde === 1 ? 'dictó 1 clase' : `dictaron ${sg.desde} clases`}. Revisa que asistencia, docentes y enlaces estén al día.`, { cls: 'meta-viejo' }) : ''}` : ''}
     <div class="acciones-curso">
       <a class="btn rojo" href="${esc(url)}" target="_blank" rel="noopener">Abrir sitio${ic('arrow-up-right')}</a>
       <button class="btn" type="button" data-copiar="${esc(url)}">${ic('link-simple')}<span>Copiar enlace</span></button>
@@ -170,7 +170,7 @@ function archivo(rs) {
 function registro(meta) {
   const r = meta.registro ?? {};
   const avisos = [...(r.error ? [`El último guardado del registro no se pudo leer y se conserva el anterior: ${r.error}`] : []), ...(r.avisos ?? [])];
-  $('registro-estado').innerHTML = `${avisos.length ? `<ul class="alertas">${avisos.map((a) => `<li class="alerta" role="alert">${ic('warning')}<span>${esc(a)}</span></li>`).join('')}</ul>` : ''}
+  $('registro-estado').innerHTML = `${avisos.length ? `<ul class="alertas">${avisos.map((a) => `${aviso('falta', esc(a), { tag: 'li' })}`).join('')}</ul>` : ''}
     ${(meta.sinRegistrar ?? []).length ? `<div class="sin-registrar"><h3>Carpetas con Excel que no están en el registro</h3><p class="nota">Esos Excel se guardaron pero no se publica nada de ellos hasta que agregues el curso al Excel de registro.</p><ul>${meta.sinRegistrar.map((x) => `<li><span>${esc(x.carpeta)}</span><a href="${esc(x.enlace)}" target="_blank" rel="noopener">Abrir carpeta</a></li>`).join('')}</ul></div>` : ''}`;
   $('registro-formulario').hidden = !meta.formularioRegistro;
   if (meta.formularioRegistro) $('registro-formulario').href = meta.formularioRegistro;
@@ -196,14 +196,14 @@ function seccionUrgente(rs) {
     <span class="urg-faltas">${x.faltas.map((f) => `<span class="falta-chip">${ic('warning')}${esc(FALTA_TXT[f] ?? f)}</span>`).join('')}</span>
     <a class="urg-enlace" href="${esc(x.curso.carpetaSharePoint)}" target="_blank" rel="noopener">${ic('folder-open')}Corregir en SharePoint</a></li>`;
   const lista = (xs) => `<ul class="urg-lista">${xs.map(item).join('')}</ul>`;
-  const aviso = ch.length
-    ? `<div class="urg-choques"><h3 class="sub-rep">Choques de horario <span class="cuenta">${ch.length}</span></h3><ul class="alertas">${ch.map((k) => `<li class="alerta" role="alert">${ic('warning')}<span><strong>${esc(k.rol)} ${esc(k.nombre)}</strong> tiene dos clases a la vez el ${esc(fechaLarga(k.a.c.fecha))}: ${esc(k.a.curso.programaCorto)} (${esc(hora(k.a.c))}) y ${esc(k.b.curso.programaCorto)} (${esc(hora(k.b.c))}).</span></li>`).join('')}</ul></div>` : '';
+  const avisoChoques = ch.length
+    ? `<div class="urg-choques"><h3 class="sub-rep">Choques de horario <span class="cuenta">${ch.length}</span></h3><ul class="alertas">${ch.map((k) => `${aviso('urgente', `<strong>${esc(k.rol)} ${esc(k.nombre)}</strong> tiene dos clases a la vez el ${esc(fechaLarga(k.a.c.fecha))}: ${esc(k.a.curso.programaCorto)} (${esc(hora(k.a.c))}) y ${esc(k.b.curso.programaCorto)} (${esc(hora(k.b.c))}).`, { tag: 'li' })}`).join('')}</ul></div>` : '';
   const pronto = u.filter((x) => x.c.fecha <= manana), luego = u.filter((x) => x.c.fecha > manana);
   const grupo = (g) => `<details class="urg-curso"><summary><span class="urg-curso-nombre"><strong>${esc(g.curso.programaCorto)}</strong><small>${g.items.length} ${g.items.length === 1 ? 'clase' : 'clases'} sin confirmar, desde ${esc(fechaLarga(g.items[0].c.fecha))}</small></span>
     <span class="urg-faltas">${[...g.conteo].map(([f, n]) => `<span class="falta-chip">${ic('warning')}${esc(FALTA_TXT[f] ?? f)} en ${n} ${n === 1 ? 'clase' : 'clases'}</span>`).join('')}</span><span class="asis-abrir" aria-hidden="true"></span></summary>
     ${lista(g.items)}<p class="urg-pie"><a class="urg-enlace" href="${esc(g.curso.carpetaSharePoint)}" target="_blank" rel="noopener">${ic('folder-open')}Corregir en SharePoint</a></p></details>`;
   $('urgente-lista').innerHTML = n
-    ? `<p class="resumen-sec">${u.length ? `<strong>${u.length}</strong> ${u.length === 1 ? 'clase' : 'clases'} con datos sin confirmar, en <strong>${new Set(u.map((x) => x.curso.id)).size}</strong> ${new Set(u.map((x) => x.curso.id)).size === 1 ? 'curso' : 'cursos'}` : 'Todas las clases tienen sus datos'}${ch.length ? `, <strong>${ch.length}</strong> ${ch.length === 1 ? 'choque' : 'choques'} de horario` : ''}.</p>${aviso}${pronto.length ? `<h3 class="sub-rep">Hoy y mañana <span class="cuenta">${pronto.length}</span></h3>${lista(pronto)}` : ''}${luego.length ? `<h3 class="sub-rep">Por curso, próximos 14 días <span class="cuenta">${luego.length}</span></h3><div class="urg-cursos">${agruparUrgentes(luego).map(grupo).join('')}</div>` : ''}`
+    ? `<p class="resumen-sec">${u.length ? `<strong>${u.length}</strong> ${u.length === 1 ? 'clase' : 'clases'} con datos sin confirmar, en <strong>${new Set(u.map((x) => x.curso.id)).size}</strong> ${new Set(u.map((x) => x.curso.id)).size === 1 ? 'curso' : 'cursos'}` : 'Todas las clases tienen sus datos'}${ch.length ? `, <strong>${ch.length}</strong> ${ch.length === 1 ? 'choque' : 'choques'} de horario` : ''}.</p>${avisoChoques}${pronto.length ? `<h3 class="sub-rep">Hoy y mañana <span class="cuenta">${pronto.length}</span></h3>${lista(pronto)}` : ''}${luego.length ? `<h3 class="sub-rep">Por curso, próximos 14 días <span class="cuenta">${luego.length}</span></h3><div class="urg-cursos">${agruparUrgentes(luego).map(grupo).join('')}</div>` : ''}`
     : `<p class="vacio-ok">${ic('check')}<span><strong>Todo en orden.</strong> Las clases de los próximos 14 días tienen docente, asistente y enlace, y no hay choques de horario.</span></p>`;
 }
 
@@ -214,7 +214,7 @@ function seccionMensajes(rs) {
   $('msj-lista').innerHTML = xs.length ? xs.map((x, i) => {
     const m = mensajeWhatsapp(x, cuando);
     return `<article class="msj-clase"><h3>${esc(x.curso.programaCorto)}<small>${esc(cap(x.c.clase.toLowerCase()))}, ${esc(hora(x.c))}</small></h3>
-      ${m.faltan.length ? `<p class="alerta" role="alert">${ic('warning')}<span>Falta ${esc(m.faltan.join(' y '))} en el Excel. Puedes copiar el mensaje igual o corregirlo antes en SharePoint.</span></p>` : ''}
+      ${m.faltan.length ? aviso('falta', `Falta ${esc(m.faltan.join(' y '))} en el Excel. Puedes copiar el mensaje igual o corregirlo antes en SharePoint.`) : ''}
       <pre class="msj-texto" id="msj-${i}">${esc(m.texto)}</pre>
       <p class="acciones-registro"><button class="btn rojo" type="button" data-copiar-msj="msj-${i}">${ic('link-simple')}<span>Copiar mensaje</span></button></p></article>`;
   }).join('') : `<p class="nota">No hay clases programadas ${cuando === 'hoy' ? 'para hoy' : 'para mañana'}.</p>`;
