@@ -30,21 +30,12 @@
 .enlace-est code { font: 500 .78rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; color: var(--ink); }
 
 .tabla-envoltura { position: relative; overflow-x: auto; border-radius: var(--r-tag); background: var(--paper); color: var(--ink); box-shadow: var(--sombra-chica); }
-.tabla-pend { width: 100%; border-collapse: collapse; min-width: 720px; }
-.tabla-pend th, .tabla-pend td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--paper-2); font-size: .92rem; }
-.tabla-pend thead th { font: 700 .76rem/1.2 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); background: var(--paper-2); }
-.tabla-pend tbody th { font-weight: 700; }
-.tabla-pend .n { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 8px; border-radius: var(--r-pill); background: var(--amber); color: var(--amber-ink); font-weight: 800; }
-.tabla-pend td small { display: block; margin-top: 4px; color: var(--ink-2); }
-.tabla-pend .ok { color: #1D5C3A; font-weight: 700; }
-.tabla-pend a { color: var(--ink); font-weight: 600; }
 .cambios { display: grid; gap: 12px; max-width: 760px; }
 .cambios li { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--amber); background: var(--navy-800); border-radius: var(--r-tag); }
 .cambios li .ic { margin-top: .2em; color: var(--amber); }
 .cambios small { color: var(--felt-2); }
 .pie a { color: var(--felt-2); }
 @media (max-width: 720px) { .portada-hub h1 { max-width: none; } }
-.tabla-pend .sin { color: var(--ink-2); font-style: italic; }
 
 .periodo { margin-bottom: 22px; }
 .periodo h3 { font: 700 .8rem/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--felt-2); margin-bottom: 10px; }
@@ -73,7 +64,6 @@
 .semaforo.ambar { color: var(--amber-ink); }
 .semaforo.rojo { color: var(--red); }
 .ok-nota { display: flex; align-items: center; gap: 8px; color: var(--felt); font-weight: 600; }
-.tabla-pend th small { display: block; margin-top: 2px; font-weight: 500; color: var(--ink-2); }
 .dia-agenda { margin-top: 18px; }
 .dia-agenda h3 { font: 700 .82rem/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--felt-2); margin-bottom: 8px; }
 .dia-agenda ul { display: grid; gap: 8px; }
@@ -91,7 +81,6 @@
   body, .tablero { background: #fff !important; color: #000 !important; }
   #reportes h2, #reportes h3, #reportes .nota, .campo-rep { color: #000 !important; }
   .tabla-envoltura { box-shadow: none; overflow: visible; }
-  .tabla-pend { min-width: 0; }
 }
 
 .resumen-sec { margin-bottom: 10px; color: var(--felt); }
@@ -306,8 +295,6 @@
 
 /* ---- Tablas de reportes: la primera columna se queda al desplazar en celular ---- */
 @media (max-width: 720px) {
-  .tabla-pend { min-width: 560px; }
-  .tabla-pend tbody th { position: sticky; left: 0; background: var(--paper); }
 }
 
 /* ---- Impresión: reportes completos, encabezados repetidos y filas sin cortar ---- */
@@ -315,9 +302,6 @@
   .subir, .nav-hub, .btn-registrar, .pestanas, .actualizacion, .aviso-carga { display: none !important; }
   #reportes [role=tabpanel][hidden] { display: block !important; }
   #reportes [role=tabpanel]::before { content: attr(data-titulo); display: block; margin: 18px 0 6px; font: 700 13pt var(--font-display); color: #000; }
-  .tabla-pend thead { display: table-header-group; }
-  .tabla-pend tr { break-inside: avoid; }
-  .tabla-pend th, .tabla-pend td { border-bottom: 1px solid #999; color: #000 !important; background: #fff !important; }
 }
 
 /* Los selectores con texto largo (periodo y cohorte) no deben ensanchar la página en celular */
@@ -626,3 +610,14 @@
 .arc .cierre-col header { justify-content: flex-start; gap: 10px; }
 .cierre-col header h4 { text-align: left; }
 .arc-detalle .cierre-regla + .nota { margin-top: 10px; }
+
+/* Por completar: una fila por curso, con lo que falta y dónde corregirlo */
+.pc-lista { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.pc-fila { display: grid; grid-template-columns: minmax(10em, 1fr) minmax(0, 1.8fr) auto; align-items: center; gap: 10px 18px; padding: 14px 18px; border-radius: var(--r-tag); background: var(--paper); color: var(--ink); box-shadow: var(--sombra-chica); border-left: 5px solid var(--amber); }
+.pc-fila.urgente { border-left-color: var(--red); }
+.pc-curso { display: grid; gap: 3px; }
+.pc-curso small { color: var(--ink-2); }
+@media (max-width: 760px) { .pc-fila { grid-template-columns: 1fr; gap: 8px; } }
+.pc-curso small b { white-space: nowrap; color: var(--ink); }
+.urg-choques { margin-top: 22px; }
+.urg-choques .mas { margin-top: 8px; }

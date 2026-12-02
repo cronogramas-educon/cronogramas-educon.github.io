@@ -20,7 +20,7 @@
     <div class="dentro">
       <span class="marca">Educación Continua</span>
       <nav class="nav nav-hub" id="nav-hub" aria-label="Secciones">
-        <a href="#panorama">Panorama</a><a href="#buscar" id="nav-buscar">Buscar</a><a href="#urgente">Urgente<span class="insignia" id="ins-urgente" hidden></span></a><a href="#cursos">Cursos</a><a href="#pendientes">Pendientes</a><a href="#mensajes">Mensaje</a><a href="#agenda">Agenda</a><a href="#cambios">Cambios</a><a href="#reportes">Reportes</a><a href="#guias">Guías</a><a href="#archivo" id="nav-archivo" hidden>Archivo</a>
+        <a href="#panorama">Panorama</a><a href="#buscar" id="nav-buscar">Buscar</a><a href="#urgente">Por completar<span class="insignia" id="ins-urgente" hidden></span></a><a href="#cursos">Cursos</a><a href="#mensajes">Mensaje</a><a href="#agenda">Agenda</a><a href="#cambios">Cambios</a><a href="#reportes">Reportes</a><a href="#guias">Guías</a><a href="#archivo" id="nav-archivo" hidden>Archivo</a>
       </nav>
       <a class="btn-registrar" href="#registro">Cursos y periodos</a>
     </div>
@@ -49,8 +49,8 @@
       <p class="nota">Lo más importante de todos los cursos en una sola vista. Toca un indicador o un curso para ir a su detalle.</p>
       <div id="pan-kpis" aria-live="polite"><div class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div></div>
       <div id="panorama-matriz" aria-live="polite"></div></section>
-    <section class="seccion" id="urgente"><h2>Urgente, próximos 14 días</h2>
-      <p class="nota">Clases a las que les falta docente, asistente o enlace de Teams, y choques de horario, de todos los cursos.</p>
+    <section class="seccion" id="urgente"><h2>Por completar</h2>
+      <p class="nota">Lo que falta en el Excel de cada curso (docente, asistente o enlace de Teams) y los choques de horario. Lo urgente, en los próximos 14 días, va primero. Al llenar el Excel en SharePoint, esto se actualiza solo.</p>
       <div id="urgente-lista" aria-live="polite"><div class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div></div>
       <details class="mas" id="asis-seguimiento" hidden><summary>Estudiantes por contactar por asistencia <span class="cuenta" id="asis-cuenta"></span></summary>
         <p class="resumen-sec" id="asis-resumen" aria-live="polite"></p>
@@ -64,9 +64,6 @@
       </div>
       <p class="nota" id="cur-conteo" aria-live="polite"></p>
       <div class="cursos-grid" id="cursos-lista" aria-live="polite"><div class="esqueleto esqueleto-tarjetas" aria-hidden="true"><i></i><i></i><i></i></div></div></section>
-    <details class="seccion plegable" id="pendientes"><summary><h2>Pendientes por confirmar</h2><span class="plg-cuenta" id="cuenta-pendientes"></span><span class="asis-abrir" aria-hidden="true"></span></summary><div class="plg-cuerpo">
-      <p class="nota">Lo que falta en el Excel de cada curso. Al llenarlo en SharePoint, aquí se actualiza solo.</p>
-      <div class="tabla-envoltura" id="tabla-pendientes"></div></div></details>
     <section class="seccion" id="mensajes"><h2>Mensaje del día para WhatsApp</h2>
       <p class="nota">El aviso de cada clase con horario, docente y enlace, listo para pegar en el grupo. Sale de los datos del Excel; si falta algo, queda como «Por confirmar» y aquí se avisa.</p>
       <div class="barra-reporte"><label class="campo-rep"><span>¿Para cuándo?</span><select id="msj-cuando"><option value="hoy">Hoy</option><option value="mañana">Mañana</option></select></label></div>
@@ -137,7 +134,7 @@
         <ol class="pasos">
           <li>Abre el <strong>Cuadro de horas</strong> del curso (en la tarjeta del curso, <strong>Ver el detalle</strong>, <strong>Carpeta en SharePoint</strong>). Escribe una fila por clase: No., Unidad, Tema, Horas, <strong>CLASE</strong> en «No. de clase», Profesor, Fecha y Asistente PAT.</li>
           <li>Si no tienes un dato, déjalo en blanco. La página muestra «Por confirmar». No escribas «pendiente» ni «N/A».</li>
-          <li>Guarda. En uno o dos minutos la página del curso se publica y la tarjeta muestra el avance. Revisa en <strong>Pendientes por confirmar</strong> qué falta.</li>
+          <li>Guarda. En uno o dos minutos la página del curso se publica y la tarjeta muestra el avance. Revisa en <strong>Por completar</strong> qué falta.</li>
           <li>Abre la página del curso (<strong>Abrir sitio</strong>) y revisa fechas, horarios, temario y docentes.</li>
         </ol>
         <h3>3. Preparar el equipo de Teams</h3>

@@ -2,7 +2,7 @@
 import { esc, rangos, ic, norm, contar, aviso } from './ui.js';
 import { addDias, ahora, estadoClase, fechaLarga, fechaLargaAnio, haceCuanto, cambioVigente, cap, hoyISO, mesAnio } from './utils-fecha.js';
 import { horario } from './ui.js';
-import { CLASES_ENCUESTA, urgentes, clasesDelDia, mensajeWhatsapp, mensajeEncuesta, faseEncuesta, agruparUrgentes, sinGuardar, salud, agenda, choques, reportes, horasTxt, csv } from './hub-analisis.js';
+import { CLASES_ENCUESTA, clasesDelDia, mensajeWhatsapp, mensajeEncuesta, faseEncuesta, sinGuardar, salud, agenda, choques, reportes, horasTxt, csv } from './hub-analisis.js';
 import { resumenAsistencia, bandeja, htmlBandeja, htmlAsistenciaCurso, cierre, htmlCierre, htmlResultadosCierre, filasCierre, TITULOS_CIERRE } from './hub-asistencia.js';
 import { buscar, htmlResultados } from './hub-buscador.js';
 import { construirInforme, resumenInforme, nombreArchivoInforme } from './hub-informe.js';
@@ -148,16 +148,6 @@ function tarjeta(r) {
   </article>`;
 }
 
-function tablaPendientes(rs) {
-  const filas = rs.map((r) => {
-    if (!r.d) return `<tr><th scope="row">${esc(r.c.programaCorto)}</th><td colspan="3" class="sin">Aún no hay datos publicados</td><td><a href="${esc(r.c.carpetaSharePoint)}" target="_blank" rel="noopener">Abrir carpeta</a></td></tr>`;
-    const celda = (a) => (a.length ? `<td><span class="n">${a.length}</span> <small>clases ${esc(rangos(a))}</small></td>` : '<td class="ok">Completo</td>');
-    return `<tr><th scope="row">${esc(r.c.programaCorto)}</th>${celda(r.falta.prof)}${celda(r.falta.pat)}${celda(r.falta.link)}
-      <td><a href="${esc(r.c.carpetaSharePoint)}" target="_blank" rel="noopener">Abrir carpeta</a></td></tr>`;
-  }).join('');
-  $('tabla-pendientes').innerHTML = `<table class="tabla-pend"><thead><tr><th>Curso</th><th>Docente</th><th>Asistente PAT</th><th>Enlace de Teams</th><th>Excel</th></tr></thead><tbody>${filas}</tbody></table>`;
-}
-
 function listaCambios(rs) {
   const cs = rs.flatMap((r) => r.cambios);
   $('lista-cambios').innerHTML = cs.length
@@ -271,26 +261,30 @@ const filaClase = (x) => `<strong>${esc(x.curso.programaCorto)}</strong>, ${esc(
 const FALTA_TXT = { Docente: 'Sin docente', 'Asistente PAT': 'Sin asistente', 'Enlace de Teams': 'Sin enlace de Teams' };
 
 /** Lo que hay que resolver ya: clases de los próximos 14 días a las que les falta algo y choques de horario, de todos los cursos juntos. */
+/** Una sola lista de lo que hay que completar: por curso, qué falta (docente, asistente o enlace), en qué clases y cuándo es la más cercana. Lo de los próximos 14 días va primero y marcado como urgente. */
 function seccionUrgente(rs) {
-  const t = ahora(), u = urgentes(rs, t), ch = choques(rs, t), hoy = hoyISO(t), manana = addDias(hoy, 1);
-  const n = u.length + ch.length;
+  const t = ahora(), ch = choques(rs, t), hoy = hoyISO(t), manana = addDias(hoy, 1), tope = addDias(hoy, 14);
+  const filas = rs.map((r) => {
+    if (!r.d) return { r, sinDatos: true, fecha: '9999' };
+    const ids = new Set([...r.falta.prof, ...r.falta.pat, ...r.falta.link]);
+    if (!ids.size) return null;
+    const fecha = r.d.clases.filter((c) => ids.has(c.id)).map((c) => c.fecha).sort()[0];
+    return { r, fecha, urgente: fecha <= tope, faltas: [['Sin docente', r.falta.prof], ['Sin asistente', r.falta.pat], ['Sin enlace de Teams', r.falta.link]].filter(([, a]) => a.length) };
+  }).filter(Boolean).sort((p, q) => p.fecha.localeCompare(q.fecha));
+  const urg = filas.filter((x) => x.urgente).length, n = urg + ch.length;
   $('ins-urgente').hidden = !n;
   $('ins-urgente').innerHTML = n ? `${n}<span class="solo-lectores"> ${n === 1 ? 'asunto urgente' : 'asuntos urgentes'}</span>` : '';
-  const dia = (f) => (f === hoy ? '<em class="cuando">Hoy</em>' : f === manana ? '<em class="cuando">Mañana</em>' : '');
-  const item = (x) => `<li><span class="urg-fecha">${dia(x.c.fecha)}<strong>${esc(fechaLarga(x.c.fecha))}</strong><small>${esc(hora(x.c))}</small></span>
-    <span class="urg-clase">${filaClase(x)}</span>
-    <span class="urg-faltas">${x.faltas.map((f) => `<span class="falta-chip">${ic('warning')}${esc(FALTA_TXT[f] ?? f)}</span>`).join('')}</span>
-    <a class="urg-enlace" href="${esc(x.curso.carpetaSharePoint)}" target="_blank" rel="noopener">${ic('folder-open')}Corregir en SharePoint</a></li>`;
-  const lista = (xs) => `<ul class="urg-lista">${xs.map(item).join('')}</ul>`;
+  const cuando = (f) => (f <= hoy ? 'Hoy' : f === manana ? 'Mañana' : cap(fechaLarga(f)));
+  const fila = (x) => `<li class="pc-fila${x.urgente ? ' urgente' : ''}">
+    <div class="pc-curso"><strong>${esc(x.r.c.programaCorto)}</strong>${x.sinDatos ? '<small>Aún no hay datos publicados</small>' : `<small>${x.urgente ? '<em class="cuando">Urgente</em> ' : ''}Primera clase sin completar: <b>${esc(cuando(x.fecha))}</b></small>`}</div>
+    <div class="urg-faltas">${x.sinDatos ? '' : x.faltas.map(([t2, ids]) => `<span class="falta-chip">${ic('warning')}${t2}, clases ${esc(rangos(ids))}</span>`).join('')}</div>
+    <a class="urg-enlace" href="${esc(x.r.c.carpetaSharePoint)}" target="_blank" rel="noopener">${ic('folder-open')}Abrir Excel en SharePoint</a></li>`;
+  const choque = (k) => aviso('urgente', `<strong>${esc(k.rol)} ${esc(k.nombre)}</strong> tiene dos clases a la vez el ${esc(fechaLarga(k.a.c.fecha))}: ${esc(k.a.curso.programaCorto)} (${esc(hora(k.a.c))}) y ${esc(k.b.curso.programaCorto)} (${esc(hora(k.b.c))}).`, { tag: 'li' });
   const avisoChoques = ch.length
-    ? `<div class="urg-choques"><h3 class="sub-rep">Choques de horario <span class="cuenta">${ch.length}</span></h3><ul class="alertas">${ch.map((k) => `${aviso('urgente', `<strong>${esc(k.rol)} ${esc(k.nombre)}</strong> tiene dos clases a la vez el ${esc(fechaLarga(k.a.c.fecha))}: ${esc(k.a.curso.programaCorto)} (${esc(hora(k.a.c))}) y ${esc(k.b.curso.programaCorto)} (${esc(hora(k.b.c))}).`, { tag: 'li' })}`).join('')}</ul></div>` : '';
-  const pronto = u.filter((x) => x.c.fecha <= manana), luego = u.filter((x) => x.c.fecha > manana);
-  const grupo = (g) => `<details class="urg-curso"><summary><span class="urg-curso-nombre"><strong>${esc(g.curso.programaCorto)}</strong><small>${g.items.length} ${g.items.length === 1 ? 'clase' : 'clases'} sin confirmar, desde ${esc(fechaLarga(g.items[0].c.fecha))}</small></span>
-    <span class="urg-faltas">${[...g.conteo].map(([f, n]) => `<span class="falta-chip">${ic('warning')}${esc(FALTA_TXT[f] ?? f)} en ${n} ${n === 1 ? 'clase' : 'clases'}</span>`).join('')}</span><span class="asis-abrir" aria-hidden="true"></span></summary>
-    ${lista(g.items)}<p class="urg-pie"><a class="urg-enlace" href="${esc(g.curso.carpetaSharePoint)}" target="_blank" rel="noopener">${ic('folder-open')}Corregir en SharePoint</a></p></details>`;
-  $('urgente-lista').innerHTML = n
-    ? `<p class="resumen-sec">${u.length ? `<strong>${u.length}</strong> ${u.length === 1 ? 'clase' : 'clases'} con datos sin confirmar, en <strong>${new Set(u.map((x) => x.curso.id)).size}</strong> ${new Set(u.map((x) => x.curso.id)).size === 1 ? 'curso' : 'cursos'}` : 'Todas las clases tienen sus datos'}${ch.length ? `, <strong>${ch.length}</strong> ${ch.length === 1 ? 'choque' : 'choques'} de horario` : ''}.</p>${avisoChoques}${pronto.length ? `<h3 class="sub-rep">Hoy y mañana <span class="cuenta">${pronto.length}</span></h3>${lista(pronto)}` : ''}${luego.length ? `<h3 class="sub-rep">Por curso, próximos 14 días <span class="cuenta">${luego.length}</span></h3><div class="urg-cursos">${agruparUrgentes(luego).map(grupo).join('')}</div>` : ''}`
-    : `<p class="vacio-ok">${ic('check')}<span><strong>Todo en orden.</strong> Las clases de los próximos 14 días tienen docente, asistente y enlace, y no hay choques de horario.</span></p>`;
+    ? `<div class="urg-choques"><h3 class="sub-rep">Choques de horario <span class="cuenta">${ch.length}</span></h3><ul class="alertas">${ch.slice(0, 3).map(choque).join('')}</ul>${ch.length > 3 ? `<details class="mas"><summary>Ver los ${ch.length - 3} restantes</summary><ul class="alertas">${ch.slice(3).map(choque).join('')}</ul></details>` : ''}</div>` : '';
+  $('urgente-lista').innerHTML = filas.length || ch.length
+    ? `<p class="resumen-sec">${filas.length ? `<strong>${filas.length}</strong> ${filas.length === 1 ? 'curso' : 'cursos'} con datos por completar${urg ? `, <strong>${urg}</strong> con clases en los próximos 14 días` : ''}` : 'Todos los cursos tienen sus datos'}${ch.length ? `. <strong>${ch.length}</strong> ${ch.length === 1 ? 'choque' : 'choques'} de horario` : ''}.</p>${filas.length ? `<ul class="pc-lista">${filas.map(fila).join('')}</ul>` : ''}${avisoChoques}`
+    : `<p class="vacio-ok">${ic('check')}<span><strong>Todo en orden.</strong> Todas las clases por venir tienen docente, asistente y enlace, y no hay choques de horario.</span></p>`;
 }
 
 /** Mensaje de WhatsApp de cada clase de hoy o de mañana, con botón para copiarlo. */
@@ -408,7 +402,6 @@ async function pintar(meta) {
   pintarCursos();
   pintarPanorama(activos);
   seccionAsistencia(activos);
-  tablaPendientes(activos);
   listaCambios(activos);
   todosRs = rs;
   archivo(rs.filter((r) => r.estado === 'terminado'));
@@ -437,9 +430,8 @@ function pintarPanorama(activos) {
 
 /** Los resúmenes de las secciones plegadas dicen qué hay adentro sin tener que abrirlas. */
 function cuentasPlegables(activos) {
-  const t = ahora(), cambios = activos.reduce((n, r) => n + r.cambios.length, 0), con = activos.filter((r) => pendientesTxt(r).length).length, ag = agenda(activos, t).length;
+  const t = ahora(), cambios = activos.reduce((n, r) => n + r.cambios.length, 0), ag = agenda(activos, t).length;
   $('cuenta-cambios').textContent = cambios ? `${cambios} ${cambios === 1 ? 'vigente' : 'vigentes'}` : 'Ninguno';
-  $('cuenta-pendientes').textContent = con ? `${con} ${con === 1 ? 'curso' : 'cursos'}` : 'Todo completo';
   $('cuenta-agenda').textContent = `${ag} ${ag === 1 ? 'clase' : 'clases'}`;
 }
 

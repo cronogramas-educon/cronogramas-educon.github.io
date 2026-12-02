@@ -322,8 +322,8 @@ def test_sitio_base_muestra_cursos_pendientes_y_errores(pagina, servidor, sitio)
     assert tarjeta.locator("a:has-text('Abrir sitio')").get_attribute("href").endswith(f"/{sitio['b']}/")
     assert "sharepoint.com" in tarjeta.locator("a:has-text('Carpeta en SharePoint')").get_attribute("href")
     pagina.evaluate("document.querySelectorAll('details.plegable').forEach((d) => { d.open = true; })")  # las secciones largas llegan plegadas
-    tabla = pagina.inner_text("#tabla-pendientes")
-    assert "clases 1 a 3" in tabla and "Completo" in tabla  # docente falta en 1 a 3; el otro curso está completo
+    por_completar = pagina.inner_text("#urgente-lista")
+    assert "clases 1 a 3" in por_completar and "1 curso con datos por completar" in por_completar  # docente falta en 1 a 3; el otro curso está completo
     assert "1 con error" in pagina.inner_text("#resumen")
     tarjeta.locator("[data-copiar]").first.click()
     tarjeta.locator("[data-copiar] span:text('Enlace copiado')").first.wait_for(timeout=4000)
@@ -382,7 +382,7 @@ def abrir_detalle(tarjeta):
 def test_hub_urgentes_y_semaforo(pagina, servidor, sitio):
     abrir_hub(pagina, servidor, sitio, "2026-10-02T10:00:00-05:00")
     u = pagina.inner_text("#urgente-lista")
-    assert "Derecho Laboral" in u and "sin docente" in u.lower() and "sin enlace de teams" in u.lower()
+    assert "Derecho Laboral" in u and "sin docente" in u.lower() and "sin enlace de teams" in u.lower() and pagina.locator("#urgente-lista .pc-fila.urgente").count() >= 1
     assert "dos clases a la vez" in u and pagina.locator("#ins-urgente").is_visible()  # el sitio de prueba repite el mismo Excel en dos cursos, así que hay choques reales
     laboral = pagina.locator(".curso", has_text="Derecho Laboral")
     assert "rojo" in laboral.locator(".semaforo").get_attribute("class") and "requiere atención" in laboral.inner_text().lower()
@@ -486,7 +486,7 @@ def test_hub_cierre_de_curso_lista_y_descarga(pagina, servidor, sitio):
 def test_hub_navegacion_pestanas_y_estados(pagina, servidor, sitio):
     abrir_hub(pagina, servidor, sitio, "2026-10-02T10:00:00-05:00")
     enlaces = pagina.locator("#nav-hub a:visible").all_inner_texts()
-    for s_ in ("Panorama", "Buscar", "Urgente", "Cursos", "Pendientes", "Agenda", "Cambios", "Reportes"):
+    for s_ in ("Panorama", "Buscar", "Por completar", "Cursos", "Agenda", "Cambios", "Reportes"):
         assert any(e.startswith(s_) for e in enlaces), s_
     assert pagina.locator(".btn-registrar").is_visible() and pagina.locator("#inicio[aria-busy]").count() == 0
     assert "Último cambio publicado" in pagina.inner_text("#act-texto") or "Página revisada" in pagina.inner_text("#act-texto")
@@ -565,13 +565,13 @@ def test_hub_bienvenida_ya_enviada_no_ofrece_el_boton(pagina, servidor, sitio):
     assert tarjeta.locator(".curso-bienv a.btn").count() == 0 and pagina.errores == []
 
 
-def test_hub_urgentes_agrupados_por_curso(pagina, servidor, sitio):
+def test_hub_por_completar_una_fila_por_curso(pagina, servidor, sitio):
     abrir_hub(pagina, servidor, sitio, "2026-10-02T10:00:00-05:00")
-    grupos = pagina.locator("#urgente-lista .urg-curso")
-    assert grupos.count() >= 1
-    resumen = grupos.first.locator("summary").inner_text().lower()
-    assert "clases sin confirmar" in resumen and " en " in resumen and "clase" in resumen  # conteo de cada falta, no una fila por clase repetida
-    assert grupos.first.locator("li").count() >= 1 and pagina.errores == []
+    filas = pagina.locator("#urgente-lista .pc-fila")
+    assert filas.count() >= 1 and pagina.locator("#pendientes, #tabla-pendientes").count() == 0  # ya no hay una sección aparte de pendientes
+    txt = filas.first.inner_text().lower()
+    assert "primera clase sin completar" in txt and "clases" in txt and "sharepoint" in txt
+    assert pagina.errores == []
 
 
 def test_hub_avisa_si_el_excel_lleva_dias_sin_guardarse(pagina, servidor, sitio):
