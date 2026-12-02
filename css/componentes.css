@@ -317,3 +317,27 @@
 @property --p { syntax: '<number>'; inherits: false; initial-value: 0; }
 @media (max-width: 860px) { .cert-pasos { grid-template-columns: 1fr; } .progreso { position: static; order: -1; flex-direction: row; text-align: left; padding: 16px; } .anillo { width: 92px; height: 92px; flex: none; } .anillo b { font-size: 1.4rem; } }
 @media print { .progreso, .ver-como, .cert-paso .btn, .paso-check { display: none; } .cert-pasos { grid-template-columns: 1fr; } }
+
+/* avance del estudiante, materiales por clase, requisitos, preguntas frecuentes y ayuda */
+.progreso-vistas { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 4px 0 16px; padding: 14px 18px; border: 1px solid var(--navy-700); border-radius: var(--r-tag); background: var(--navy-950); }
+.progreso-vistas[hidden] { display: none; }
+.progreso-vistas strong { display: block; margin-bottom: 8px; }
+.progreso-vistas .barra { height: 10px; min-width: 220px; border-radius: 999px; background: var(--navy-800); overflow: hidden; }
+.progreso-vistas .barra i { display: block; height: 100%; background: var(--red-hot); transition: width .4s var(--ease); }
+.progreso-vistas small { display: block; margin-top: 8px; color: var(--felt-2); max-width: 60ch; }
+.materiales { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.mat { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--r-pill); font-size: .85rem; font-weight: 700; background: var(--navy-800); color: var(--felt); text-decoration: none; min-height: 36px; }
+.mat svg { width: 16px; height: 16px; }
+.mat.pendiente-mat { background: transparent; color: var(--felt-2); box-shadow: inset 0 0 0 1.5px var(--navy-700); font-weight: 600; }
+.vista-clase { margin-top: 10px; }
+.menu-ayuda { margin: 8px 0 0; padding: 10px 12px; font-size: .82rem; line-height: 1.45; color: var(--ink-2); max-width: 36ch; }
+.req-lista { max-width: 68ch; padding-left: 1.2em; display: grid; gap: 10px; }
+.faq { display: grid; gap: 8px; max-width: 72ch; }
+.faq details { border: 1px solid var(--navy-700); border-radius: 12px; background: var(--navy-950); }
+.faq summary { cursor: pointer; padding: 14px 16px; font-weight: 700; min-height: 44px; }
+.faq details > p, .faq details > ol { margin: 0; padding: 0 16px 14px; color: var(--felt-2); line-height: 1.55; }
+.faq details > ol { padding-left: 36px; }
+.faq a, .req-lista a { color: inherit; text-decoration: underline; }
+.ayuda-flotante { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: var(--r-pill); background: var(--red); color: #fff; font-weight: 800; text-decoration: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.ayuda-flotante:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media print { .ayuda-flotante, .progreso-vistas { display: none; } }

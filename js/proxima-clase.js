@@ -57,7 +57,7 @@ export function tick() {
       <div class="tag-info">
         <h2>${esc(cap(c.clase.toLowerCase()))}</h2>
         ${sub ? `<p class="tag-unidad" title="${esc(sub)}">${esc(sub)}</p>` : ''}
-        <p class="tag-datos">${c.profesores.length ? esc(c.profesores.join(' y ')) : `<span class="pendiente">Docente por confirmar</span>`}. ${esc(horario(c))}, hora de Colombia.${zonaLocal(c)}</p>
+        <p class="tag-datos">${c.profesores.length ? esc(c.profesores.join(' y ')) : `<span class="pendiente">Docente por confirmar</span>`}. ${esc(horario(c))}${c.horas ? ` (${c.horas} h)` : ''}, hora de Colombia.${zonaLocal(c)}</p>
       </div>
       <div class="tag-cuenta">${cuentaHTML(c, estado, t)}${teams(c, cfg, estado)}</div>
     </div>`;

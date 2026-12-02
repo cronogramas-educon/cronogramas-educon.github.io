@@ -49,7 +49,8 @@ def evento(c, cfg, stamp):
     if url:
         lineas.append(f"URL:{url}")
     lineas += ["BEGIN:VALARM", "ACTION:DISPLAY", f"DESCRIPTION:{escapar(nombre)} comienza en 30 minutos",
-               "TRIGGER:-PT30M", "END:VALARM", "END:VEVENT"]
+               "TRIGGER:-PT30M", "END:VALARM",
+               "BEGIN:VALARM", "ACTION:DISPLAY", f"DESCRIPTION:{escapar(nombre)} comienza en 10 minutos", "TRIGGER:-PT10M", "END:VALARM", "END:VEVENT"]
     return lineas
 
 

@@ -2,6 +2,7 @@ import { cargarConfig, cargarDatos } from './datos.js';
 import { estado, poner, leerURL, hayFiltros, suscribir } from './estado.js';
 import { filtrar } from './filtros.js';
 import { renderLista, iniciarLista } from './vista-lista.js';
+import { iniciarVistas } from './vistas.js';
 import { renderCalendario, iniciarCalendario, mesesDe } from './vista-calendario.js';
 import { renderPanel, tick, proximaDe } from './proxima-clase.js';
 import { renderAvisos } from './cambios.js';
@@ -74,6 +75,7 @@ function estaticos() {
   document.body.classList.toggle('finalizado', terminado);
   $('lead').innerHTML = `<strong>${esc(m.tipo)}${terminado ? ' finalizado' : ''}.</strong> ${terminado && cfg.periodo ? `Periodo ${esc(cfg.periodo)}${cfg.cohorte ? `, ${esc(cfg.cohorte)}` : ''}. ` : (cfg.cohorte ? `${esc(cfg.cohorte)}. ` : '')}${m.totalClases} clases del ${esc(sinDia(m.inicio))} al ${esc(sinDia(m.fin))}. ${esc(m.modalidad)}.`;
   document.title = `${nombre}, cronograma`;
+  iniciarVistas($('progreso-vistas'), cfg.id, datos.clases, nombre);
   // Sin unidades en el Excel no hay temario por unidades ni filtro de unidad
   const hayUnidades = datos.unidades.length > 0;
   $('temario').hidden = !hayUnidades;

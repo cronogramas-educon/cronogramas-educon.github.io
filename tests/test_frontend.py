@@ -983,3 +983,19 @@ def test_hub_sin_marca_de_nube_no_llama_a_la_api(pagina, servidor, sitio):
     abrir_hub(pagina, servidor, sitio, "2026-12-02")
     assert not [u for u in pedidos if "/api/cierres" in u]
     assert pagina.errores == []
+
+
+def test_mejoras_estudiante_requisitos_faq_avance(pagina, base):
+    abrir(pagina, base, "ahora=2026-10-14T10:00:00-05:00")
+    assert pagina.locator("#requisitos").is_visible() and "80 %" in pagina.inner_text("#requisitos")
+    assert pagina.locator("#preguntas .faq details").count() >= 6 and pagina.locator(".ayuda-flotante").is_visible()
+    assert "(3 h)" in pagina.inner_text(".tag-proxima")  # duración junto al horario
+    assert "Has visto 0 de 35 clases" in pagina.inner_text("#progreso-vistas")
+    pagina.click("[data-vista='lista']")
+    pagina.click(".realizadas summary")
+    pagina.click(".realizadas .fila-cab >> nth=0")
+    pagina.check(".realizadas input[data-vista-clase]")
+    assert "Has visto 1 de 35 clases" in pagina.inner_text("#progreso-vistas")
+    pagina.reload(); pagina.wait_for_selector("#progreso-vistas strong")
+    assert "Has visto 1 de 35 clases" in pagina.inner_text("#progreso-vistas")  # se recuerda en el navegador
+    assert pagina.errores == []

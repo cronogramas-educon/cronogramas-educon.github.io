@@ -1,5 +1,6 @@
 import { fechaLarga, fechaLargaAnio, hora12, cap } from './utils-fecha.js';
 import { ic } from './iconos.js';
+import { estaVista } from './vistas.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
@@ -92,6 +93,15 @@ export function insignias(c, estado, esProxima, repro) {
 }
 
 /** Ficha de la clase. Con titulo=true (panel del calendario) repite el nombre y la unidad. */
+/** Grabación, diapositivas y lecturas de una clase ya dada (cfg.materiales[id]); lo que aún no se publica se muestra en gris como pendiente. Solo aparece si el curso publica materiales. */
+function materiales(c, cfg) {
+  const m = cfg.materiales ? (cfg.materiales[c.id] ?? {}) : null;
+  const vista = `<label class="check vista-clase"><input type="checkbox" data-vista-clase="${c.id}"${estaVista(c.id) ? ' checked' : ''}> Ya vi esta clase</label>`;
+  if (!m) return vista;
+  const it = (k, rotulo, icono) => (m[k] ? `<a class="mat" href="${esc(m[k])}" target="_blank" rel="noopener noreferrer">${ic(icono)}${rotulo}</a>` : `<span class="mat pendiente-mat">${ic(icono)}${rotulo}: pendiente</span>`);
+  return `<div class="materiales">${it('grabacion', 'Grabación', 'video-camera')}${it('diapositivas', 'Diapositivas', 'arrow-up-right')}${it('lecturas', 'Lecturas', 'arrow-up-right')}</div>${vista}`;
+}
+
 export function fichaClase(c, ctx) {
   const { cfg, q = '', estado, repro, titulo } = ctx;
   const fecha = repro
@@ -107,6 +117,7 @@ export function fichaClase(c, ctx) {
       <dt>Horario</dt><dd>${esc(horario(c))}, hora de Colombia</dd>
       <dt>Te acompaña</dt><dd>${c.asistentePat ? resaltar(c.asistentePat, q) : `<span class="pendiente">${PENDIENTE}</span>`}</dd>
     </dl>
+    ${estado === 'pasada' ? materiales(c, cfg) : ''}
     <div class="acc">${botonTeams(c, cfg, estado)}<button class="btn" type="button" data-ics="${c.id}">${ic('calendar-plus')}Agregar a mi calendario</button></div>
   </div>`;
 }

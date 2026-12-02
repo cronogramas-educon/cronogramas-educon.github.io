@@ -27,7 +27,8 @@ function evento(c, meta, cfg, stamp) {
     `DTSTART;TZID=America/Bogota:${dia}T${hh(c.inicio)}`, `DTEND;TZID=America/Bogota:${dia}T${hh(c.fin)}`,
     `SUMMARY:${escapar(nombre)}: ${escapar(cfg.programaCorto)}`, `DESCRIPTION:${escapar(desc.join('\n'))}`, 'LOCATION:Microsoft Teams',
     ...(url ? [`URL:${url}`] : []),
-    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapar(nombre)} comienza en 30 minutos`, 'TRIGGER:-PT30M', 'END:VALARM', 'END:VEVENT'];
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapar(nombre)} comienza en 30 minutos`, 'TRIGGER:-PT30M', 'END:VALARM',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapar(nombre)} comienza en 10 minutos`, 'TRIGGER:-PT10M', 'END:VALARM', 'END:VEVENT'];
 }
 
 export function construirICS(clases, meta, cfg) {
@@ -39,9 +40,9 @@ export function construirICS(clases, meta, cfg) {
   return l.map(plegar).join('\r\n') + '\r\n';
 }
 
-export function descargar(nombre, texto) {
+export function descargar(nombre, texto, tipo = 'text/calendar;charset=utf-8') {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([texto], { type: 'text/calendar;charset=utf-8' }));
+  a.href = URL.createObjectURL(new Blob([texto], { type: tipo }));
   a.download = nombre;
   document.body.appendChild(a);
   a.click();

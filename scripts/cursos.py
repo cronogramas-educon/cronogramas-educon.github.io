@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from asistencia import SinEstudiantes, aplicar as aplicar_asistencia, es_asistencia
 
 RAIZ = Path(__file__).resolve().parent.parent
-CAMPOS_CURSO = ("programa", "programaCorto", "tipo", "marca", "modalidad", "urlPaginaOficial", "periodo", "cohorte")
+CAMPOS_CURSO = ("programa", "programaCorto", "tipo", "marca", "modalidad", "urlPaginaOficial", "periodo", "cohorte", "materiales")
 
 
 def registro(raiz=RAIZ, env=True):
