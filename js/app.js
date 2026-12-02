@@ -147,9 +147,9 @@ function enlazar() {
   $('vista').addEventListener('click', (e) => { if (e.target.closest('[data-limpiar]')) limpiar(); });
   document.addEventListener('click', (e) => {
     const i = e.target.closest('[data-ics]');
-    if (i) { const c = datos.clases.find((x) => x.id === +i.dataset.ics); descargar(`clase-${String(c.id).padStart(2, '0')}.ics`, construirICS([c], datos.meta, cfg)); }
-    if (e.target.closest('[data-ics-visibles]')) { descargar('clases-visibles.ics', construirICS(visibles(), datos.meta, cfg)); $('menu-ics').open = false; }
-    if (e.target.closest('[data-ics-todas]')) { descargar('cronograma.ics', construirICS(datos.clases, datos.meta, cfg)); $('menu-ics').open = false; }
+    if (i) { const c = datos.clases.find((x) => x.id === +i.dataset.ics); descargar(`clase-${String(c.id).padStart(2, '0')}.ics`, construirICS([c], datos.meta, cfg, location.origin + location.pathname)); }
+    if (e.target.closest('[data-ics-visibles]')) { descargar('clases-visibles.ics', construirICS(visibles(), datos.meta, cfg, location.origin + location.pathname)); $('menu-ics').open = false; }
+    if (e.target.closest('[data-ics-todas]')) { descargar('cronograma.ics', construirICS(datos.clases, datos.meta, cfg, location.origin + location.pathname)); $('menu-ics').open = false; }
     if (e.target.closest('[data-pdf]')) { e.preventDefault(); window.print(); }
     const d = e.target.closest('[data-docente]');
     if (d) { abrirFiltros(true); poner({ docente: d.dataset.docente, sel: null }); $('cronograma').scrollIntoView(); }

@@ -57,7 +57,8 @@ def evento(c, cfg, stamp):
 def generar(datos, cfg):
     stamp = datos["meta"]["generadoEn"].replace("-", "").replace(":", "")
     lineas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Cronograma Educacion Continua//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-              f"X-WR-CALNAME:{escapar(cfg['programaCorto'])}", "X-WR-TIMEZONE:America/Bogota"]
+              f"X-WR-CALNAME:{escapar(cfg['programaCorto'])}", "X-WR-TIMEZONE:America/Bogota",
+              "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"]  # Apple y Outlook respetan esta sugerencia; Google Calendar decide solo, cada 12 a 24 horas
     lineas += VTIMEZONE
     for c in datos["clases"]:
         lineas += evento(c, cfg, stamp)

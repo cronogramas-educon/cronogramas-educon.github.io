@@ -15,13 +15,14 @@ function plegar(l) {
   return partes.join('\r\n ');
 }
 
-function evento(c, meta, cfg, stamp) {
+function evento(c, meta, cfg, stamp, pagina) {
   const dia = c.fecha.replace(/-/g, '');
   const nombre = c.clase.charAt(0) + c.clase.slice(1).toLowerCase();
   const url = cfg.mostrarLinksTeams && c.linkTeams ? c.linkTeams : '';
   const desc = [...(c.unidad ? [c.unidad, ''] : []), 'Tema:', ...c.temaPuntos.map((p) => `- ${p}`), '', `Docente: ${c.profesor || 'por confirmar'}`];
   if (c.asistentePat) desc.push(`Asistente PAT: ${c.asistentePat}`);
   if (url) desc.push('', `Unirme en Teams: ${url}`);
+  if (pagina) desc.push('', `Este evento no se actualiza solo. Si cambia algo, la fecha y el enlace al día están en ${pagina}`);
   const hh = (iso) => iso.slice(11, 16).replace(':', '') + '00';
   return ['BEGIN:VEVENT', `UID:clase-${String(c.id).padStart(2, '0')}@${cfg.uidSufijo}`, `DTSTAMP:${stamp}`, `SEQUENCE:${c.secuencia ?? 0}`,
     `DTSTART;TZID=America/Bogota:${dia}T${hh(c.inicio)}`, `DTEND;TZID=America/Bogota:${dia}T${hh(c.fin)}`,
@@ -31,11 +32,12 @@ function evento(c, meta, cfg, stamp) {
     'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapar(nombre)} comienza en 10 minutos`, 'TRIGGER:-PT10M', 'END:VALARM', 'END:VEVENT'];
 }
 
-export function construirICS(clases, meta, cfg) {
+/** `pagina`: en una descarga única (que no se actualiza) cada clase lleva el enlace a la página con lo vigente. */
+export function construirICS(clases, meta, cfg, pagina = '') {
   const stamp = meta.generadoEn.replace(/[-:]/g, '');
   const l = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cronograma Educacion Continua//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-    `X-WR-CALNAME:${escapar(cfg.programaCorto)}`, 'X-WR-TIMEZONE:America/Bogota', ...VTZ];
-  clases.forEach((c) => l.push(...evento(c, meta, cfg, stamp)));
+    `X-WR-CALNAME:${escapar(cfg.programaCorto)}`, 'X-WR-TIMEZONE:America/Bogota', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H', ...VTZ];
+  clases.forEach((c) => l.push(...evento(c, meta, cfg, stamp, pagina)));
   l.push('END:VCALENDAR');
   return l.map(plegar).join('\r\n') + '\r\n';
 }
