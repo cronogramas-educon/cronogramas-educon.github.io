@@ -38,6 +38,11 @@
   .caja.ok{border-color:var(--verde);background:#eef7f2}
   .caja.ojo{border-color:var(--ambar);background:#fdf5e6}
   .caja.no{border-color:var(--rojo);background:var(--rojo-suave)}
+  .caja.clave{border:2px solid var(--rojo);background:var(--rojo-suave);font-size:18px}
+  .sello-imp{display:inline-block;vertical-align:middle;margin-left:12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#fff;background:var(--rojo);padding:5px 12px;border-radius:99px}
+  #encuesta{border-left:6px solid var(--rojo);padding-left:22px}
+  nav.indice a.imp{background:var(--rojo);border-color:var(--rojo);color:#fff}
+  nav.indice a.imp:hover{background:var(--marino);border-color:var(--marino)}
   .rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
   .tarjeta{background:#fff;border:1px solid var(--linea);border-radius:var(--r);padding:18px 18px 16px}
   .tarjeta h3{margin:0 0 6px;font-size:18px;color:var(--marino)}
@@ -92,7 +97,7 @@
     <a href="#sitio">Qué ve cada persona</a>
     <a href="#bienvenida">Mensaje de bienvenida</a>
     <a href="#whatsapp">Mensaje del día</a>
-    <a href="#encuesta">Encuesta final</a>
+    <a class="imp" href="#encuesta">Encuesta final</a>
     <a href="#evitar">Qué no hacer</a>
     <a href="#dudas">Si algo falla</a>
   </div>
@@ -201,8 +206,9 @@
 </section>
 
 <section id="encuesta">
-  <h2><span class="n">9</span>Encuesta de satisfacción al finalizar</h2>
+  <h2><span class="n">9</span>Encuesta de satisfacción al finalizar<span class="sello-imp">Paso importante</span></h2>
   <p class="lead">Enviar la encuesta es un paso importante del cierre de cada curso y diplomado. La meta es que la diligencie el <b>90 %</b> del total de estudiantes, y para lograrlo hay que recordarla desde las <b>últimas 5 clases</b>.</p>
+  <div class="caja clave"><strong>No cierres un curso sin esto.</strong>Cada curso y diplomado debe terminar con la encuesta enviada y respondida por al menos el 90 % de sus estudiantes. Empieza a recordarla en las últimas 5 clases.</div>
   <ol class="pasos">
     <li><b>Prepara tu encuesta antes de las últimas 5 clases.</b> En el sitio de administración, sección <b>Encuesta de satisfacción por curso</b>, pulsa <b>Duplicar la plantilla de la encuesta</b>. En la copia cambia el título por el del curso, escribe el nombre de cada docente en su sección (borra las sobrantes o duplica una si faltan) y, en la última sección, escribe el nombre del PAT y del gestor logístico.</li>
     <li><b>Pega el enlace en el Registro de cursos.</b> Copia el enlace de la encuesta y pégalo en la columna <code>Encuesta de satisfacción</code> de la fila del curso. En unos minutos aparece el botón «Abrir encuesta» en el sitio.</li>
