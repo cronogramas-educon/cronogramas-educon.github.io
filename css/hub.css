@@ -621,3 +621,12 @@
 .pc-curso small b { white-space: nowrap; color: var(--ink); }
 .urg-choques { margin-top: 22px; }
 .urg-choques .mas { margin-top: 8px; }
+
+/* botones del informe de gestión dentro del aviso de la tarjeta: apilados, del mismo ancho y centrados */
+.meta-informe .informe-acc { margin-top: 12px; }
+.meta-informe .acciones-registro { display: grid; gap: 8px; margin: 0; }
+.meta-informe .acciones-registro .btn { width: 100%; justify-content: center; text-align: center; min-height: 46px; padding: 0 18px; }
+.meta-informe .acciones-registro .btn.rojo .ic { color: #fff; }
+.meta-informe .informe-estado { margin: 8px 0 0; font-size: .85rem; }
+.informe-acc .acciones-registro { display: flex; flex-wrap: wrap; gap: 8px; }
+.meta-informe .informe-acc .acciones-registro { display: grid; }
