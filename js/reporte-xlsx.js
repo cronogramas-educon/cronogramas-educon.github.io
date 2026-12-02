@@ -63,5 +63,5 @@ export function reporteXlsx(cursos, { generado, filtro = '' } = {}) {
   return libroXlsx(hojas);
 }
 
-/** Nombre del archivo: el del curso si es uno solo, sin caracteres que los sistemas no admiten y de largo razonable. */
-export const nombreExcel = (cursos, periodo) => `Reporte de horas ${cursos.length === 1 ? cursos[0].nombre : `${cursos.length} cursos${periodo ? ` ${periodo}` : ''}`}`.replace(/[\\/:*?"<>|]/g, '').slice(0, 110).trim() + '.xlsx';
+/** Nombre del archivo: el del curso sin paréntesis, sin caracteres que los sistemas no admiten y de largo corto. */
+export const nombreExcel = (cursos, periodo) => `Horas ${cursos.length === 1 ? cursos[0].nombre.replace(/\s*\([^)]*\)/g, '') : `${cursos.length} cursos${periodo ? ` ${periodo}` : ''}`}`.replace(/[\\/:*?"<>|]/g, '').slice(0, 70).trim() + '.xlsx';

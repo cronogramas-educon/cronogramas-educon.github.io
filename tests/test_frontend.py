@@ -401,7 +401,7 @@ def test_hub_agenda_reportes_y_excel_por_curso(pagina, servidor, sitio):
     with pagina.expect_download() as d:
         tarjetas.first.locator("[data-rep-xlsx]").click()
     uno = d.value
-    assert uno.suggested_filename.endswith(".xlsx") and uno.suggested_filename.startswith("Reporte de horas Diplomado")
+    assert uno.suggested_filename.endswith(".xlsx") and uno.suggested_filename.startswith("Horas Diplomado") and "(" not in uno.suggested_filename and len(uno.suggested_filename) <= 75
     # al elegir un curso en el filtro, el botón general dice lo mismo y baja ese mismo curso
     pagina.select_option("#rep-curso", index=1)
     assert pagina.locator("#rep-lista .rep-curso").count() == 1 and "de este curso" in pagina.inner_text("#rep-xlsx")
