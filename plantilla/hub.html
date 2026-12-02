@@ -20,7 +20,7 @@
     <div class="dentro">
       <span class="marca">Educación Continua</span>
       <nav class="nav nav-hub" id="nav-hub" aria-label="Secciones">
-        <a href="#panorama">Panorama</a><a href="#buscar" id="nav-buscar">Buscar</a><a href="#urgente">Por completar<span class="insignia" id="ins-urgente" hidden></span></a><a href="#cursos">Cursos</a><a href="#mensajes">Mensaje</a><a href="#agenda">Agenda</a><a href="#cambios">Cambios</a><a href="#reportes">Reportes</a><a href="#guias">Guías</a><a href="#archivo" id="nav-archivo" hidden>Archivo</a>
+        <a href="#panorama">Panorama</a><a href="#buscar" id="nav-buscar">Buscar</a><a href="#urgente">Por completar<span class="insignia" id="ins-urgente" hidden></span></a><a href="#cursos">Cursos</a><a href="#mensajes">Mensaje</a><a href="#agenda">Agenda</a><a href="#cambios">Cambios<span class="insignia" id="ins-cambios" hidden></span></a><a href="#reportes">Reportes</a><a href="#guias">Guías</a><a href="#archivo" id="nav-archivo" hidden>Archivo</a>
       </nav>
       <a class="btn-registrar" href="#registro">Cursos y periodos</a>
     </div>
@@ -75,7 +75,11 @@
     <details class="seccion plegable" id="agenda"><summary><h2>Agenda de las próximas 4 semanas</h2><span class="plg-cuenta" id="cuenta-agenda"></span><span class="asis-abrir" aria-hidden="true"></span></summary><div class="plg-cuerpo">
       <p class="nota">Todas las clases de todos los cursos, en orden de fecha.</p>
       <div id="agenda-lista" aria-live="polite"></div></div></details>
-    <details class="seccion plegable" id="cambios"><summary><h2>Cambios de fecha recientes</h2><span class="plg-cuenta" id="cuenta-cambios"></span><span class="asis-abrir" aria-hidden="true"></span></summary><div class="plg-cuerpo"><div id="lista-cambios"></div></div></details>
+    <details class="seccion plegable" id="cambios"><summary><h2>Cambios de fecha y avisos al grupo</h2><span class="plg-cuenta" id="cuenta-cambios"></span><span class="asis-abrir" aria-hidden="true"></span></summary><div class="plg-cuerpo">
+      <p class="nota">Cuando una clase cambia de fecha o se cancela, aquí queda listo un solo mensaje por curso para su grupo. Nada se envía solo: tú lo revisas, lo copias, lo pegas en el grupo y confirmas que ya lo enviaste. Así no salen mensajes de más.</p>
+      <div id="avisos-cambios" aria-live="polite"></div>
+      <h3 class="rep-titulo">Cambios vigentes</h3>
+      <div id="lista-cambios"></div></div></details>
     <details class="seccion plegable" id="reportes"><summary><h2>Reportes de horas</h2><span class="plg-cuenta" id="cuenta-reportes"></span><span class="asis-abrir" aria-hidden="true"></span></summary><div class="plg-cuerpo">
       <p class="nota">Las horas de cada docente en cada curso o diplomado, para pagar honorarios. Elige un curso para descargar solo su Excel, sin esperar a que terminen los demás.</p>
       <div class="barra-reporte">

@@ -1,6 +1,6 @@
 // Cálculos del sitio de administración sobre los datos de todos los cursos. Sin DOM: reciben los resultados de analizar() y devuelven datos.
 import { norm } from './ui.js';
-import { addDias, estadoClase, hoyISO, MESES, partes } from './utils-fecha.js';
+import { addDias, estadoClase, fechaLarga, hoyISO, MESES, partes } from './utils-fecha.js';
 import { horario } from './ui.js';
 
 const INSTITUCIONAL = new Set(['sabana']); // "SABANA" es la universidad, no una persona que pueda chocar consigo misma
@@ -174,6 +174,28 @@ export function csv(titulos, filas) {
 /** Clases de un día (ISO) de todos los cursos, por hora, sin las ya canceladas. */
 export function clasesDelDia(rs, iso) {
   return clases(rs).filter(({ c }) => c.fecha === iso).sort((a, b) => a.c.inicio.localeCompare(b.c.inicio));
+}
+
+/** Cambios que los estudiantes de un curso aún deben conocer: clases reprogramadas vigentes y clases canceladas que no han pasado. `avisados` son las claves ya confirmadas por el equipo. */
+export function cambiosPorAvisar(r, t, avisados = []) {
+  if (!r.d) return [];
+  const hoy = hoyISO(t), ya = new Set(avisados);
+  const mover = r.cambios.map((x) => ({ key: `${x.id}:${x.fecha}`, tipo: 'reprogramada', clase: x.clase, fecha: x.fecha, fechaAnterior: x.cambio.fechaAnterior, horario: horario(x) }));
+  const cancel = (r.d.canceladas ?? []).filter((x) => x.fecha >= hoy).map((x) => ({ key: `${x.id}:cancelada`, tipo: 'cancelada', clase: x.clase, fecha: x.fecha }));
+  return [...mover, ...cancel].filter((x) => !ya.has(x.key)).sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+
+/** Un solo mensaje para el grupo del curso con todos los cambios pendientes, listo para pegar. */
+export function mensajeCambios(curso, items, url) {
+  const nombre = (c) => c.charAt(0) + c.slice(1).toLowerCase();
+  const lineas = items.map((x) => (x.tipo === 'cancelada'
+    ? `• ${nombre(x.clase)}: se cancela la del ${fechaLarga(x.fecha)}. Les avisaremos si se reprograma.`
+    : `• ${nombre(x.clase)}: pasó del ${fechaLarga(x.fechaAnterior)} al ${fechaLarga(x.fecha)}, ${x.horario}.`));
+  return ['Hola 😁', 'Espero que se encuentren muy bien.',
+    `👉🏼 ${items.length === 1 ? 'Les comparto un cambio' : 'Les comparto unos cambios'} en el cronograma del ${curso.programaCorto}:`,
+    ...lineas, '',
+    ...(url ? [`Pueden ver el cronograma al día en: ${url}`, 'Si lo tienen en su calendario, les recomendamos suscribirse desde la página para que se actualice solo.'] : []),
+    '¡Muchas gracias! 🤓'].join('\n');
 }
 
 /** Cuándo toca enviar la encuesta: desde las últimas 5 clases del curso hasta el cierre. La meta es que responda el 90 % de los estudiantes. */

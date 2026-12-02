@@ -3,7 +3,7 @@
 import { put, list } from '@vercel/blob';
 import { timingSafeEqual } from 'node:crypto';
 
-const RUTA = 'cierres.json', PASOS = ['cert', 'enc', 'horas', 'informe'], MAX_CURSOS = 300;
+const RUTA = 'cierres.json', PASOS = ['cert', 'enc', 'horas', 'informe'], MAX_AVISOS = 300, MAX_CURSOS = 300;
 const igual = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 
 async function leer() {
@@ -23,10 +23,12 @@ export default async function handler(req, res) {
     if (req.method === 'GET') return res.status(200).json(await leer());
     if (req.method !== 'POST') return res.status(405).json({ error: 'método no permitido' });
     const { curso, paso, valor } = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body ?? {});
-    if (!/^[a-z0-9-]{1,120}$/.test(curso ?? '') || !PASOS.includes(paso) || typeof valor !== 'boolean') return res.status(400).json({ error: 'datos no válidos' });
+    const aviso = paso === 'avisados' && Array.isArray(valor) && valor.length <= MAX_AVISOS && valor.every((k) => /^[0-9]{1,4}:([0-9]{4}-[0-9]{2}-[0-9]{2}|cancelada)$/.test(k));
+    if (!/^[a-z0-9-]{1,120}$/.test(curso ?? '') || !(aviso || (PASOS.includes(paso) && typeof valor === 'boolean'))) return res.status(400).json({ error: 'datos no válidos' });
     const d = await leer();
     if (!d[curso] && Object.keys(d).length >= MAX_CURSOS) return res.status(400).json({ error: 'demasiados cursos' });
-    d[curso] = { ...d[curso], [paso]: valor };
+    // los avisos confirmados se suman a los que ya estaban: dos personas confirmando a la vez no se pisan
+    d[curso] = { ...d[curso], [paso]: aviso ? [...new Set([...(d[curso]?.avisados ?? []), ...valor])] : valor };
     await put(RUTA, JSON.stringify(d), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
     return res.status(200).json(d);
   } catch (e) {

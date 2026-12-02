@@ -2,7 +2,7 @@
 import { esc, rangos, ic, norm, contar, aviso } from './ui.js';
 import { addDias, ahora, estadoClase, fechaLarga, fechaLargaAnio, haceCuanto, cambioVigente, cap, hoyISO, mesAnio } from './utils-fecha.js';
 import { horario } from './ui.js';
-import { CLASES_ENCUESTA, clasesDelDia, mensajeWhatsapp, mensajeEncuesta, faseEncuesta, sinGuardar, salud, agenda, choques, porCurso, csv } from './hub-analisis.js';
+import { CLASES_ENCUESTA, clasesDelDia, mensajeWhatsapp, mensajeEncuesta, faseEncuesta, sinGuardar, salud, agenda, choques, porCurso, csv, cambiosPorAvisar, mensajeCambios } from './hub-analisis.js';
 import { resumenAsistencia, bandeja, htmlBandeja, htmlAsistenciaCurso, cierre, htmlCierre, htmlResultadosCierre, filasCierre, TITULOS_CIERRE } from './hub-asistencia.js';
 import { buscar, htmlResultados } from './hub-buscador.js';
 import { reporteXlsx, nombreExcel } from './reporte-xlsx.js';
@@ -148,6 +148,37 @@ function tarjeta(r) {
       </div></details>
   </article>`;
 }
+
+/** Un mensaje por curso con todos sus cambios sin avisar. Se confirma a mano: copiar, pegar en el grupo y marcar como enviado (se comparte con el equipo). */
+const claveAvisados = (id) => marcasCierre[id]?.avisados ?? [];
+function avisosCambios(rs) {
+  const t = ahora(), pend = rs.map((r) => ({ r, items: cambiosPorAvisar(r, t, claveAvisados(r.c.id)) })).filter((x) => x.items.length);
+  const n = pend.length;
+  $('ins-cambios').hidden = !n;
+  $('ins-cambios').innerHTML = n ? `${n}<span class="solo-lectores"> ${n === 1 ? 'aviso por enviar' : 'avisos por enviar'}</span>` : '';
+  $('avisos-cambios').innerHTML = n ? pend.map(({ r, items }, i) => `<article class="msj-clase aviso-cambio" data-aviso="${esc(r.c.id)}">
+      <h3>${esc(r.c.programaCorto)}<small>${items.length} ${items.length === 1 ? 'cambio sin avisar' : 'cambios sin avisar'}</small></h3>
+      <pre class="msj-texto" id="avc-${i}">${esc(mensajeCambios(r.c, items, urlCurso(r.c)))}</pre>
+      <p class="acciones-registro"><button class="btn" type="button" data-copiar-msj="avc-${i}">${ic('link-simple')}<span>Copiar mensaje</span></button>
+        <button class="btn rojo" type="button" data-aviso-ok="${esc(r.c.id)}" data-claves="${esc(items.map((x) => x.key).join(','))}"><span>Ya lo envié al grupo</span></button>
+        <button class="btn" type="button" data-aviso-ok="${esc(r.c.id)}" data-claves="${esc(items.map((x) => x.key).join(','))}" data-sin-enviar="1"><span>No hace falta avisar</span></button></p>
+      <p class="nota">Pega el mensaje en el grupo del curso y luego pulsa «Ya lo envié». Pide una segunda confirmación y avisa a todo el equipo para que nadie lo repita.</p></article>`).join('')
+    : `<p class="vacio-ok">${ic('check')}<span><strong>Nada por avisar.</strong> Todos los cambios de fecha y cancelaciones ya se comunicaron a sus grupos.</span></p>`;
+}
+const confirmarAviso = (b) => {
+  if (b.dataset.armado) {
+    const id = b.dataset.avisoOk, claves = b.dataset.claves.split(',');
+    marcasCierre[id] = { ...marcasCierre[id], avisados: [...new Set([...claveAvisados(id), ...claves])] };
+    guardarCierre(marcasCierre);
+    enviarMarca(id, 'avisados', marcasCierre[id].avisados);
+    avisosCambios(activosVivos);
+    return;
+  }
+  b.dataset.armado = '1';
+  const t = b.querySelector('span'); b.dataset.antes = t.textContent;
+  t.textContent = b.dataset.sinEnviar ? 'Confirmar: no se avisa' : 'Confirmar: ya lo envié';
+  setTimeout(() => { if (b.isConnected && b.dataset.armado) { delete b.dataset.armado; t.textContent = b.dataset.antes; } }, 7000);
+};
 
 function listaCambios(rs) {
   const cs = rs.flatMap((r) => r.cambios);
@@ -421,6 +452,7 @@ async function pintar(meta) {
   pintarPanorama(activos);
   seccionAsistencia(activos);
   listaCambios(activos);
+  avisosCambios(activos);
   todosRs = rs;
   archivo(rs.filter((r) => r.estado === 'terminado'));
   seccionUrgente(activos);
@@ -449,7 +481,8 @@ function pintarPanorama(activos) {
 /** Los resúmenes de las secciones plegadas dicen qué hay adentro sin tener que abrirlas. */
 function cuentasPlegables(activos) {
   const t = ahora(), cambios = activos.reduce((n, r) => n + r.cambios.length, 0), ag = agenda(activos, t).length;
-  $('cuenta-cambios').textContent = cambios ? `${cambios} ${cambios === 1 ? 'vigente' : 'vigentes'}` : 'Ninguno';
+  const porAvisar = activos.filter((r) => cambiosPorAvisar(r, t, claveAvisados(r.c.id)).length).length;
+  $('cuenta-cambios').textContent = porAvisar ? `${porAvisar} ${porAvisar === 1 ? 'aviso por enviar' : 'avisos por enviar'}` : cambios ? `${cambios} ${cambios === 1 ? 'vigente' : 'vigentes'}` : 'Ninguno';
   $('cuenta-agenda').textContent = `${ag} ${ag === 1 ? 'clase' : 'clases'}`;
 }
 
@@ -592,6 +625,7 @@ async function arrancar() {
     filtroArc = f.dataset.arcFiltro;
     archivo(ultimosArchivo);
   });
+  $('avisos-cambios').addEventListener('click', (e) => { const b = e.target.closest('[data-aviso-ok]'); if (b) confirmarAviso(b); });
   $('msj-cuando').onchange = () => seccionMensajes(activosVivos);
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-copiar-msj]');

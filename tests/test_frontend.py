@@ -1047,3 +1047,49 @@ def test_hub_avisa_del_informe_de_gestion_3_dias_antes_del_fin(pagina, servidor,
     assert pagina.locator("#cursos-lista .meta-informe").count() == 0
     assert pagina.errores == []
 
+
+
+def test_aviso_de_cambios_un_mensaje_por_curso_y_confirmacion(pagina, servidor, sitio):
+    """Los cambios de un curso salen en UN solo mensaje; se confirma en dos pasos y no vuelve a pedirse hasta que haya otro cambio."""
+    abrir_hub(pagina, servidor, sitio, "2026-10-02T10:00:00-05:00")
+    r = pagina.evaluate("""async () => {
+      const m = await import('../../js/hub-analisis.js');
+      const cl = (id, f) => ({ id, clase: 'CLASE ' + id, fecha: f, inicio: f + 'T18:00:00-05:00', fin: f + 'T20:00:00-05:00', cambio: null });
+      const mv = (id, f, ant) => ({ ...cl(id, f), cambio: { tipo: 'fecha', fechaAnterior: ant, detectadoEn: '2026-10-01T10:00:00Z' } });
+      const r = { c: { programaCorto: 'Curso X' }, d: { clases: [], canceladas: [{ id: 9, clase: 'CLASE 9', fecha: '2026-10-20' }, { id: 1, clase: 'CLASE 1', fecha: '2026-09-01' }] }, cambios: [mv(3, '2026-10-08', '2026-10-06'), mv(4, '2026-10-09', '2026-10-07')] };
+      const t = new Date('2026-10-02T10:00:00-05:00');
+      const todos = m.cambiosPorAvisar(r, t, []);
+      const tras = m.cambiosPorAvisar(r, t, todos.map((x) => x.key));
+      r.cambios.push(mv(5, '2026-10-12', '2026-10-10'));
+      return { claves: todos.map((x) => x.key), tras: tras.length, nuevo: m.cambiosPorAvisar(r, t, todos.map((x) => x.key)).map((x) => x.key), msg: m.mensajeCambios(r.c, todos, 'https://x.test/c/') };
+    }""")
+    assert r["claves"] == ["3:2026-10-08", "4:2026-10-09", "9:cancelada"]  # la cancelada que ya pasó no se avisa
+    assert r["tras"] == 0 and r["nuevo"] == ["5:2026-10-12"]  # tras confirmar solo vuelve a pedirse lo nuevo
+    assert r["msg"].count("Hola") == 1 and "unos cambios" in r["msg"] and "se cancela la del" in r["msg"] and "https://x.test/c/" in r["msg"]
+    # la interfaz: la sección existe y el botón pide una segunda confirmación antes de marcar
+    pagina.evaluate("document.querySelector('#cambios').open = true")
+    assert pagina.locator("#avisos-cambios").count() == 1 and pagina.errores == []
+
+
+
+def test_aviso_de_cambios_confirmacion_en_dos_pasos(pagina, servidor, sitio):
+    import json
+
+    def con_cambio(ruta):
+        d = json.loads(ruta.fetch().text())
+        c = next(x for x in d["clases"] if x["fecha"] > "2026-10-10")
+        c["cambio"] = {"tipo": "fecha", "fechaAnterior": "2026-10-01", "fechaOriginal": "2026-10-01", "detectadoEn": "2026-10-01T10:00:00Z"}
+        ruta.fulfill(json=d)
+
+    pagina.route("**/compliance-anticorrupcion-*/data/data.json*", con_cambio)
+    abrir_hub(pagina, servidor, sitio, "2026-10-02T10:00:00-05:00")
+    pagina.evaluate("document.querySelector('#cambios').open = true")
+    assert pagina.locator(".aviso-cambio").count() == 1 and "aviso por enviar" in pagina.inner_text("#cuenta-cambios")
+    assert pagina.locator("#ins-cambios").is_visible()
+    assert pagina.inner_text(".aviso-cambio .msj-texto").count("Hola") == 1
+    ok = pagina.locator("[data-aviso-ok]:not([data-sin-enviar])")
+    ok.click()  # primer clic: solo pide confirmar
+    assert pagina.locator(".aviso-cambio").count() == 1 and "Confirmar" in ok.inner_text()
+    ok.click()  # segundo clic: marca como avisado
+    assert pagina.locator(".aviso-cambio").count() == 0 and "Nada por avisar" in pagina.inner_text("#avisos-cambios")
+    assert pagina.locator("#ins-cambios").is_hidden() and pagina.errores == []
