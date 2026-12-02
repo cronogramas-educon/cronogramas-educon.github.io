@@ -35,7 +35,7 @@ export async function leerZip(buf) {
   return entradas;
 }
 
-export function escribirZip(entradas) {
+export function escribirZip(entradas, tipo = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
   const partesZip = [], central = [];
   let pos = 0;
   const u16 = (n) => [n & 255, (n >> 8) & 255], u32 = (n) => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
@@ -48,7 +48,7 @@ export function escribirZip(entradas) {
   }
   const tamCentral = central.reduce((s, c) => s + c.length, 0);
   const fin = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(entradas.length), ...u16(entradas.length), ...u32(tamCentral), ...u32(pos), ...u16(0)]);
-  return new Blob([...partesZip, ...central, fin], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  return new Blob([...partesZip, ...central, fin], { type: tipo });
 }
 
 // ---------- edición del documento ----------

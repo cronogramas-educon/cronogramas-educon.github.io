@@ -131,6 +131,37 @@ export function reportes(rs, t) {
   };
 }
 
+/** Horas de cada curso, por docente y clase por clase: es lo que necesita quien paga honorarios. Una clase con dos docentes cuenta completa para cada uno; el que no asistió no cobra y el reemplazo sí. */
+export function porCurso(rs, t) {
+  const orden = { terminado: 0, 'en-curso': 1, 'por-empezar': 2 };
+  return rs.filter((r) => r.d).map((r) => {
+    const nov = new Map((r.novedades ?? []).map((n) => [n.id, n])), docs = new Map(), novedades = [];
+    const de = (k) => { if (!docs.has(k)) docs.set(k, { k, clases: 0, horas: 0, hechas: 0, estimadas: 0, descontadas: 0, filas: [] }); return docs.get(k); };
+    let sinDocente = 0, horasClases = 0;
+    for (const c of r.d.clases) {
+      const { h, estimada } = horasDe(c), hecha = estadoClase(c, t) === 'pasada', n = nov.get(c.id), faltan = new Set(n?.noAsistio ?? []);
+      horasClases += h;
+      const poner = (k, concepto) => {
+        const e = de(k), paga = concepto !== 'No asistió';
+        e.filas.push({ clase: c.clase, fecha: c.fecha, inicio: c.inicio, fin: c.fin, horas: h, estimada, hecha, concepto, paga });
+        if (paga) { e.clases++; e.horas += h; if (hecha) e.hechas += h; if (estimada) e.estimadas++; } else e.descontadas += h;
+        if (concepto !== 'Docente') novedades.push({ docente: k, clase: c.clase, fecha: c.fecha, horas: h, tipo: paga ? 'reemplazo' : 'falta', que: paga ? `Reemplazó${faltan.size ? ` a ${[...faltan].join(' y ')}` : ''}: se pagan las horas` : 'No asistió: no se le pagan estas horas' });
+      };
+      c.profesores.forEach((p) => poner(p, faltan.has(p) ? 'No asistió' : 'Docente'));
+      const rem = (n?.reemplazo ?? []).filter((p) => !c.profesores.includes(p));
+      rem.forEach((p) => poner(p, 'Reemplazo'));
+      if (!c.profesores.length && !rem.length) sinDocente++;
+    }
+    for (const n of r.novedades ?? []) if (!n.dictada) for (const p of n.noAsistio) novedades.push({ docente: p, clase: n.clase, fecha: n.fecha, horas: n.horas ?? 0, tipo: 'cancelada', que: 'No asistió y la clase se canceló: no suma horas' });
+    novedades.sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '') || a.docente.localeCompare(b.docente, 'es'));
+    const docentes = [...docs.values()].sort((a, b) => b.horas - a.horas || a.k.localeCompare(b.k, 'es'));
+    const suma = (f) => docentes.reduce((s, e) => s + e[f], 0);
+    const c = r.c;
+    return { id: c.id, nombre: c.programaCorto + (c.cohorte ? `, ${c.cohorte}` : ''), periodo: c.periodo || '', estado: r.estado, clases: r.d.clases.length, hechas: r.hechas, sinDocente, horasClases, docentes, novedades,
+      horas: suma('horas'), dictadas: suma('hechas'), descontadas: suma('descontadas'), estimadas: suma('estimadas') };
+  }).sort((a, b) => (orden[a.estado] ?? 3) - (orden[b.estado] ?? 3) || a.nombre.localeCompare(b.nombre, 'es'));
+}
+
 const num = (n) => (Math.round(n * 10) / 10).toString().replace('.', ',');
 export const horasTxt = (e) => `${num(e.horas)}${e.estimadas ? ` (${e.estimadas} ${e.estimadas === 1 ? 'clase estimada' : 'clases estimadas'} con el horario)` : ''}`;
 

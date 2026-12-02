@@ -300,8 +300,8 @@
 /* ---- Impresión: reportes completos, encabezados repetidos y filas sin cortar ---- */
 @media print {
   .subir, .nav-hub, .btn-registrar, .pestanas, .actualizacion, .aviso-carga { display: none !important; }
-  #reportes [role=tabpanel][hidden] { display: block !important; }
-  #reportes [role=tabpanel]::before { content: attr(data-titulo); display: block; margin: 18px 0 6px; font: 700 13pt var(--font-display); color: #000; }
+  .rep-curso { break-inside: avoid-page; box-shadow: none !important; border: 1px solid #999 !important; background: #fff !important; }
+  .rep-curso footer, .rep-ver > summary { display: none !important; }
 }
 
 /* Los selectores con texto largo (periodo y cohorte) no deben ensanchar la página en celular */
@@ -630,3 +630,37 @@
 .meta-informe .informe-estado { margin: 8px 0 0; font-size: .85rem; }
 .informe-acc .acciones-registro { display: flex; flex-wrap: wrap; gap: 8px; }
 .meta-informe .informe-acc .acciones-registro { display: grid; }
+
+/* ---- Reportes de horas: una tarjeta por curso ---- */
+#rep-lista { display: grid; gap: 18px; margin-top: 14px; }
+.rep-curso { display: grid; gap: 14px; padding: 20px; background: var(--paper); color: var(--ink); border-radius: var(--r-card, 16px); }
+.rep-curso header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.rep-curso h3 { margin: 0; font: 800 1.2rem/1.2 var(--font-display); color: var(--ink); }
+.rep-curso header .nota { margin: 4px 0 0; color: var(--ink-2); }
+.sello-nivel.gris { background: #E3E6EE; color: #3B4458; }
+.rep-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 0; }
+.rep-cifras > div { padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px solid #D5DAE6; }
+.rep-cifras dt { font-size: .8rem; color: var(--ink-2); }
+.rep-cifras dd { margin: 2px 0 0; font: 800 1.7rem/1.1 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.rep-cifras .rep-aviso { border-color: var(--red); } .rep-cifras .rep-aviso dd { color: var(--red); }
+.rep-curso .tabla-envoltura { margin: 0; }
+.rep-curso th.num, .rep-curso td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.rep-avisos { margin: 0; padding-left: 1.2em; color: var(--ink-2); font-size: .9rem; }
+.rep-novedades h4 { margin: 0 0 6px; font-size: .95rem; color: var(--ink); }
+.rep-novedades ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: .92rem; }
+.rep-curso .acciones-registro { margin: 0; }
+.rep-curso .mas { margin: 0; }
+
+.rep-curso .mas > summary { color: var(--ink); border-color: var(--ink); background: #fff; }
+.rep-curso .nota { color: var(--ink-2); }
+.rep-curso .tabla-envoltura { background: #fff; border: 1px solid #D5DAE6; box-shadow: none; }
+.rep-curso table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.rep-curso th, .rep-curso td { padding: 9px 12px; text-align: left; border-bottom: 1px solid #E3E7F1; vertical-align: top; font-weight: 400; }
+.rep-curso thead th { background: #E8ECF5; font-weight: 700; font-size: .8rem; color: var(--ink-2); white-space: nowrap; }
+.rep-curso tbody th { font-weight: 700; }
+.rep-curso tbody tr:last-child > * { border-bottom: 0; }
+.rep-curso th.num, .rep-curso td.num { text-align: right; }
+.rep-detalle td:nth-child(3) { white-space: nowrap; }
+.rep-curso summary { position: static; }
+@media (max-width: 720px) { .rep-curso { padding: 14px; } .rep-curso th, .rep-curso td { padding: 8px 8px; } .rep-detalle { min-width: 640px; } .rep-docs { min-width: 440px; } }
+.rep-curso, .rep-curso > * { min-width: 0; } #rep-lista { grid-template-columns: minmax(0, 1fr); }

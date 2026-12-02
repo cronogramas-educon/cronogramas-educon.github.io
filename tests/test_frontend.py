@@ -389,18 +389,27 @@ def test_hub_urgentes_y_semaforo(pagina, servidor, sitio):
     assert pagina.locator(".curso .semaforo").count() == 2 and pagina.errores == []
 
 
-def test_hub_agenda_reportes_y_csv(pagina, servidor, sitio):
+def test_hub_agenda_reportes_y_excel_por_curso(pagina, servidor, sitio):
     abrir_hub(pagina, servidor, sitio, "2026-10-02T10:00:00-05:00")
     assert not pagina.locator("#reportes").evaluate("d => d.open") and "clases" in pagina.inner_text("#cuenta-agenda")  # plegadas, con su resumen
     pagina.evaluate("document.querySelectorAll('details.plegable').forEach((d) => { d.open = true; })")
     assert pagina.locator("#agenda-lista .dia-agenda").count() >= 1
-    assert "Diplomado Derecho Laboral" in pagina.inner_text("#rep-cursos") and "estimada" in pagina.inner_text("#rep-cursos")
-    assert pagina.locator("#rep-docentes tbody tr").count() >= 3 and pagina.locator("#rep-meses tbody tr").count() >= 2
-    pagina.select_option("#rep-periodo", "2026-2")
+    tarjetas = pagina.locator("#rep-lista .rep-curso")
+    assert tarjetas.count() == 2 and "Diplomado Derecho Laboral" in pagina.inner_text("#rep-lista") and "Horas a pagar" in pagina.inner_text("#rep-lista")
+    assert pagina.locator("#rep-lista .rep-docs tbody tr").count() >= 2 and pagina.locator("#rep-lista [data-rep-xlsx]").count() == 2
+    # el Excel de un solo curso trae únicamente ese curso
     with pagina.expect_download() as d:
-        pagina.click("#rep-csv")
-    txt = Path(d.value.path()).read_text(encoding="utf-8")
-    assert txt.startswith("﻿Tipo;Nombre;Periodo;Clases;Horas") and "\nDocente;" in txt and "\nCurso;Diplomado Derecho Laboral" in txt and ";2026-2;" in txt and "\nMes;2026-10;" in txt
+        tarjetas.first.locator("[data-rep-xlsx]").click()
+    uno = d.value
+    assert uno.suggested_filename.endswith(".xlsx") and uno.suggested_filename.startswith("Reporte de horas Diplomado")
+    # al elegir un curso en el filtro, el botón general dice lo mismo y baja ese mismo curso
+    pagina.select_option("#rep-curso", index=1)
+    assert pagina.locator("#rep-lista .rep-curso").count() == 1 and "de este curso" in pagina.inner_text("#rep-xlsx")
+    pagina.select_option("#rep-periodo", "2026-2")
+    assert pagina.locator("#rep-lista .rep-curso").count() == 2  # cambiar de periodo vuelve a todos los cursos
+    with pagina.expect_download() as d:
+        pagina.click("#rep-xlsx")
+    assert "2 cursos" in d.value.suggested_filename and pagina.errores == []
 
 
 def test_analisis_detecta_choques_y_horas(pagina, servidor, sitio):
@@ -491,13 +500,9 @@ def test_hub_navegacion_pestanas_y_estados(pagina, servidor, sitio):
     assert pagina.locator(".btn-registrar").is_visible() and pagina.locator("#inicio[aria-busy]").count() == 0
     assert "Último cambio publicado" in pagina.inner_text("#act-texto") or "Página revisada" in pagina.inner_text("#act-texto")
     # los reportes llegan plegados y se abren al ir a ellos desde el menú
-    assert not pagina.locator("#panel-docentes").is_visible()
+    assert not pagina.locator("#rep-lista").is_visible()
     pagina.click('#nav-hub a[href="#reportes"]')
-    # pestañas de reportes: una tabla a la vez y navegación con flechas
-    assert pagina.locator("#panel-docentes").is_visible() and not pagina.locator("#panel-cursos").is_visible()
-    pagina.locator("#tab-docentes").focus()
-    pagina.keyboard.press("ArrowRight")
-    assert pagina.locator("#panel-cursos").is_visible() and pagina.locator("#tab-cursos").get_attribute("aria-selected") == "true"
+    assert pagina.locator("#rep-lista .rep-curso").first.is_visible()
     # volver arriba aparece al bajar y el menú marca la sección
     pagina.evaluate("window.scrollTo(0, document.getElementById('reportes').offsetTop)")
     pagina.wait_for_selector("#subir:not([hidden])")
@@ -920,17 +925,21 @@ def test_hub_video_de_reuniones_carga_con_la_csp(pagina, servidor, sitio):
 def test_reporte_de_horas_descuenta_inasistencia_y_paga_reemplazo(pagina, servidor, sitio):
     """El reporte es la base del pago: quien no asistió no cobra esa clase y quien la reemplazó sí; la página de estudiantes no lo muestra."""
     pagina.goto(f"{servidor}/{sitio['hub']}/index.html")
-    pagina.wait_for_selector("#rep-docentes tbody tr", state="attached")
+    pagina.wait_for_selector("#rep-lista .rep-curso", state="attached")
     pagina.evaluate("document.querySelector('#reportes').open = true")
-    nov = pagina.inner_text("#rep-novedades")
+    pagina.evaluate("document.querySelectorAll('.rep-ver').forEach((d) => { d.open = true; })")
+    pagina.wait_for_timeout(1500)  # las cifras se animan al abrir
+    nov = pagina.inner_text("#rep-lista .rep-novedades")
     assert "No asistió: no se le pagan estas horas" in nov and "Persona Reemplazo" in nov and "Reemplazó" in nov
-    filas = pagina.eval_on_selector_all("#rep-docentes tbody tr", "rs => rs.map(r => [...r.children].map(c => (c.querySelector('.solo-lectores') ? c.textContent.replace(c.querySelector('[aria-hidden]')?.textContent ?? '', '') : c.textContent).trim()))")
+    filas = pagina.eval_on_selector_all("#rep-lista .rep-docs tbody tr", "rs => rs.map(r => [...r.children].map(c => (c.querySelector('.solo-lectores') ? c.textContent.replace(c.querySelector('[aria-hidden]')?.textContent ?? '', '') : c.textContent).trim()))")
     reemp = next(f for f in filas if f[0] == "Persona Reemplazo")
-    assert reemp[1] == "1" and any(f[4] for f in filas)  # una clase pagada al reemplazo y horas no pagadas a la docente
+    assert reemp[1] == "1" and any(f[5] for f in filas)  # una clase pagada al reemplazo y horas no pagadas a la docente
+    assert "No asistió, no se paga" in pagina.inner_text("#rep-lista .rep-detalle")
     with pagina.expect_download() as dl:
-        pagina.click("#rep-csv")
-    texto = open(dl.value.path(), encoding="utf-8-sig").read()
-    assert "Horas no pagadas por inasistencia" in texto and "Novedad;Persona Reemplazo" in texto
+        pagina.locator("#rep-lista [data-rep-xlsx]").first.click()
+    import zipfile
+    z = zipfile.ZipFile(dl.value.path())
+    assert "Persona Reemplazo" in z.read("xl/worksheets/sheet2.xml").decode() and "Novedades" in z.read("xl/workbook.xml").decode()
     pagina.goto(f"{servidor}/{sitio['a']}/index.html")
     pagina.wait_for_timeout(800)
     assert "Persona Reemplazo" not in pagina.content()
@@ -1037,3 +1046,4 @@ def test_hub_avisa_del_informe_de_gestion_3_dias_antes_del_fin(pagina, servidor,
     abrir_hub(pagina, servidor, sitio, "2026-11-20T10:00:00-05:00")  # faltan más de 3 días: sin aviso
     assert pagina.locator("#cursos-lista .meta-informe").count() == 0
     assert pagina.errores == []
+

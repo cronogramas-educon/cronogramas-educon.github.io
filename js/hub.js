@@ -2,9 +2,10 @@
 import { esc, rangos, ic, norm, contar, aviso } from './ui.js';
 import { addDias, ahora, estadoClase, fechaLarga, fechaLargaAnio, haceCuanto, cambioVigente, cap, hoyISO, mesAnio } from './utils-fecha.js';
 import { horario } from './ui.js';
-import { CLASES_ENCUESTA, clasesDelDia, mensajeWhatsapp, mensajeEncuesta, faseEncuesta, sinGuardar, salud, agenda, choques, reportes, horasTxt, csv } from './hub-analisis.js';
+import { CLASES_ENCUESTA, clasesDelDia, mensajeWhatsapp, mensajeEncuesta, faseEncuesta, sinGuardar, salud, agenda, choques, porCurso, csv } from './hub-analisis.js';
 import { resumenAsistencia, bandeja, htmlBandeja, htmlAsistenciaCurso, cierre, htmlCierre, htmlResultadosCierre, filasCierre, TITULOS_CIERRE } from './hub-asistencia.js';
 import { buscar, htmlResultados } from './hub-buscador.js';
+import { reporteXlsx, nombreExcel } from './reporte-xlsx.js';
 import { construirInforme, resumenInforme, nombreArchivoInforme } from './hub-informe.js';
 import { fila, indicadores, htmlIndicadores, htmlMatriz, guardadoTxt } from './hub-panorama.js';
 
@@ -325,38 +326,55 @@ function seccionAgenda(rs) {
     : '<p class="nota">No hay clases programadas en las próximas 4 semanas.</p>');
 }
 
-/** Horas por docente, por curso y por mes, con descarga a Excel (CSV) y PDF. Se puede filtrar por periodo. */
-let periodoSel = '', ultimosRs = [], activosVivos = [];
+/** Horas por curso y por docente para quien paga honorarios: una tarjeta por curso con su propio Excel. Se filtra por periodo y por curso. */
+let periodoSel = '', cursoSel = '', ultimosRs = [], activosVivos = [], reporteActual = [];
 function seccionReportes(rs) {
   const periodos = [...new Set(rs.map((r) => r.c.periodo).filter(Boolean))].sort().reverse();
+  if (periodoSel && !periodos.includes(periodoSel)) periodoSel = '';
   $('rep-periodo').innerHTML = `<option value="">Todos los periodos</option>${periodos.map((p) => `<option value="${esc(p)}"${p === periodoSel ? ' selected' : ''}>Periodo ${esc(p)}</option>`).join('')}`;
-  const sel = rs.filter((r) => !periodoSel || r.c.periodo === periodoSel);
-  const rep = reportes(sel, ahora());
-  const tabla = (cab, filas) => `<div class="tabla-envoltura"><table class="tabla-pend"><thead><tr>${cab.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${filas.map((f) => `<tr>${f.map((c, i) => (i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
-  const n1 = (e) => String(Math.round(e * 10) / 10).replace('.', ',');
-  // cf marca las cifras que se animan; en horasTxt solo el número inicial
-  const cf = (v) => `<span class="cifra">${v}</span>`, cfh = (e) => esc(horasTxt(e)).replace(/^[\d,]+/, cf);
-  $('rep-docentes').innerHTML = tabla(['Docente', 'Clases', 'Horas a pagar', 'Ya realizadas', 'No asistió (horas)', 'Cursos'], rep.docentes.map((e) => [esc(e.k), cf(e.clases), cfh(e), cf(n1(e.hechas)), e.descontadas ? `<span class="rep-desc">${cf(n1(e.descontadas))}</span>` : '', esc(e.cursos.join(', '))]));
-  $('rep-novedades').innerHTML = rep.novedades.length
-    ? tabla(['Docente', 'Curso', 'Clase', 'Fecha', 'Horas', 'Qué pasó'], rep.novedades.map((n) => [esc(n.docente), esc(n.curso), esc(n.clase), esc(n.fecha ? fechaLargaAnio(n.fecha) : 'Sin fecha'), n1(n.horas), esc(n.que)]))
-    : '<p class="nota">Ninguna novedad en este periodo. Si un docente no llega a una clase, escribe su nombre en la columna «Docente que no asistió» del Cuadro de horas.</p>';
-  $('cuenta-novedades').textContent = rep.novedades.length ? `${rep.novedades.length} ${rep.novedades.length === 1 ? 'novedad' : 'novedades'}` : '';
-  $('rep-sel').textContent = `Mostrando: ${periodoSel ? `periodo ${periodoSel}` : 'todos los periodos'}. ${rep.docentes.length} ${rep.docentes.length === 1 ? 'docente' : 'docentes'}, ${rep.cursos.length} ${rep.cursos.length === 1 ? 'curso' : 'cursos'}.`;
-  $('rep-cursos').innerHTML = tabla(['Curso', 'Periodo', 'Clases', 'Horas', 'Docentes'], rep.cursos.map((e) => [esc(e.nombre), esc(e.periodo || 'Por confirmar'), cf(e.clases), cfh(e), cf(e.docentes)]));
-  $('rep-meses').innerHTML = tabla(['Mes', 'Clases', 'Horas'], rep.meses.map((e) => [esc(cap(mesAnio(e.k))), cf(e.clases), cfh(e)]));
-  $('rep-nota').textContent = 'Las horas salen de la columna Horas del Excel. Donde esa casilla está vacía se calculan con el horario del curso y se marcan como estimadas. Una clase con dos docentes cuenta completa para cada uno. Si en el Cuadro de horas una clase tiene «Docente que no asistió», esas horas no se le pagan a esa persona; si tiene «Reemplazo», se le pagan a quien la reemplazó. Una clase Cancelada no suma horas a nadie.';
-  reporteActual = rep;
+  const delPeriodo = porCurso(rs.filter((r) => !periodoSel || r.c.periodo === periodoSel), ahora());
+  if (cursoSel && !delPeriodo.some((c) => c.id === cursoSel)) cursoSel = '';
+  $('rep-curso').innerHTML = `<option value="">Todos los cursos (${delPeriodo.length})</option>${delPeriodo.map((c) => `<option value="${esc(c.id)}"${c.id === cursoSel ? ' selected' : ''}>${esc(c.nombre)}</option>`).join('')}`;
+  const cursos = delPeriodo.filter((c) => !cursoSel || c.id === cursoSel);
+  reporteActual = cursos;
+  const n1 = (e) => String(Math.round(e * 100) / 100).replace('.', ',');
+  const cf = (v) => `<span class="cifra">${v}</span>`;
+  const num = (i, d) => (i >= d ? ' class="num"' : '');
+  const tabla = (cab, filas, clase = '', d = 99) => `<div class="tabla-envoltura"><table class="tabla-pend ${clase}"><thead><tr>${cab.map((h, i) => `<th${num(i, d)}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${filas.map((f) => `<tr>${f.map((c, i) => (i ? `<td${num(i, d)}>${c}</td>` : `<th scope="row">${c}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const ETQ = { terminado: ['verde', 'Terminado: se paga completo'], 'en-curso': ['ambar', 'En curso: se paga lo dictado'], 'por-empezar': ['gris', 'Aún no empieza'] };
+  const tarjeta = (c) => {
+    const [clase, txt] = ETQ[c.estado] ?? ['gris', ''];
+    const avisos = [c.sinDocente ? `${c.sinDocente} ${c.sinDocente === 1 ? 'clase no tiene' : 'clases no tienen'} docente escrito en el Excel` : '', c.estimadas ? `${c.estimadas} ${c.estimadas === 1 ? 'clase tiene' : 'clases tienen'} las horas calculadas con el horario` : ''].filter(Boolean);
+    const docs = tabla(['Docente', 'Clases', 'Horas a pagar', 'Ya dictadas', 'Por dictar', 'No pagadas'], c.docentes.map((d) => [esc(d.k), cf(d.clases), cf(n1(d.horas)), cf(n1(d.hechas)), cf(n1(d.horas - d.hechas)), d.descontadas ? `<span class="rep-desc">${cf(n1(d.descontadas))}</span>` : '']), 'rep-docs', 1);
+    const filas = c.docentes.flatMap((d) => d.filas.map((f) => ({ d: d.k, f }))).sort((a, b) => a.f.inicio.localeCompare(b.f.inicio) || a.d.localeCompare(b.d, 'es'));
+    const detalle = tabla(['Clase', 'Fecha', 'Horario', 'Docente', 'Horas', 'Concepto'], filas.map(({ d, f }) => [esc(cap(f.clase.toLowerCase())), esc(fechaLarga(f.fecha)), esc(horario(f)), esc(d), `${n1(f.horas)}${f.estimada ? ' *' : ''}`, f.paga ? (f.concepto === 'Docente' ? (f.hecha ? 'Dictada' : 'Por dictar') : esc(f.concepto)) : '<span class="rep-desc">No asistió, no se paga</span>']), 'rep-detalle');
+    return `<article class="rep-curso" data-id="${esc(c.id)}">
+      <header><div><h3>${esc(c.nombre)}</h3><p class="nota">${c.periodo ? `Periodo ${esc(c.periodo)}. ` : ''}${c.hechas} de ${c.clases} clases dictadas</p></div><span class="sello-nivel ${clase}">${esc(txt)}</span></header>
+      <dl class="rep-cifras"><div><dt>Horas a pagar</dt><dd>${cf(n1(c.horas))}</dd></div><div><dt>Ya dictadas</dt><dd>${cf(n1(c.dictadas))}</dd></div><div><dt>Por dictar</dt><dd>${cf(n1(c.horas - c.dictadas))}</dd></div>${c.descontadas ? `<div class="rep-aviso"><dt>No pagadas</dt><dd>${cf(n1(c.descontadas))}</dd></div>` : ''}</dl>
+      ${c.docentes.length ? docs : '<p class="nota">Este curso aún no tiene docentes escritos en el Cuadro de horas del Excel.</p>'}
+      ${avisos.length ? `<ul class="rep-avisos">${avisos.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+      ${c.novedades.length ? `<div class="rep-novedades"><h4>Novedades de pago (${c.novedades.length})</h4><ul>${c.novedades.map((n) => `<li><strong>${esc(n.docente)}</strong>, ${esc(cap(n.clase.toLowerCase()))}${n.fecha ? `, ${esc(fechaLarga(n.fecha))}` : ''}. ${esc(n.que)}</li>`).join('')}</ul></div>` : ''}
+      ${filas.length ? `<details class="mas rep-ver"><summary>Ver clase por clase (${filas.length})</summary>${detalle}${c.estimadas ? '<p class="nota">* Horas calculadas con el horario porque la casilla Horas del Excel está vacía.</p>' : ''}</details>` : ''}
+      <footer class="acciones-registro"><button class="btn rojo" type="button" data-rep-xlsx="${esc(c.id)}">${ic('download-simple')}<span>Descargar Excel de este curso</span></button></footer>
+    </article>`;
+  };
+  $('rep-lista').innerHTML = cursos.length ? cursos.map(tarjeta).join('') : '<p class="nota">Aún no hay cursos con cronograma publicado en este periodo.</p>';
+  $('rep-sel').textContent = cursos.length ? `${cursos.length} ${cursos.length === 1 ? 'curso' : 'cursos'}${periodoSel ? ` del periodo ${periodoSel}` : ''}. Las tarjetas empiezan por los cursos ya terminados, que se pueden pagar completos.` : '';
+  $('rep-xlsx').hidden = !cursos.length;
+  $('rep-xlsx-txt').textContent = cursos.length === 1 ? 'Descargar Excel de este curso' : `Descargar Excel de los ${cursos.length} cursos`;
+  const nov = cursos.reduce((s, c) => s + c.novedades.length, 0);
+  $('cuenta-reportes').textContent = nov ? `${nov} ${nov === 1 ? 'novedad' : 'novedades'}` : '';
+  $('rep-nota').textContent = 'Las horas salen de la columna Horas del Excel. Donde esa casilla está vacía se calculan con el horario del curso y se marcan con asterisco. Una clase con dos docentes cuenta completa para cada uno. Si en el Cuadro de horas una clase tiene «Docente que no asistió», esas horas no se le pagan a esa persona; si tiene «Reemplazo», se le pagan a quien la reemplazó. Una clase Cancelada no suma horas a nadie. El Excel trae el resumen por docente con fórmulas, el detalle clase por clase y las novedades.';
 }
-let reporteActual = null;
 const descargar = (nombre, texto) => { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([texto], { type: 'text/csv;charset=utf-8' })), download: nombre }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
-const csvReporte = () => {
-  const r = reporteActual, h = (e) => Math.round(e.horas * 10) / 10;
-  return csv(['Tipo', 'Nombre', 'Periodo', 'Clases', 'Horas', 'Horas estimadas con el horario (clases)', 'Horas ya realizadas', 'Horas no pagadas por inasistencia', 'Detalle'], [
-    ...r.docentes.map((e) => ['Docente', e.k, '', e.clases, h(e), e.estimadas, Math.round(e.hechas * 10) / 10, Math.round((e.descontadas || 0) * 10) / 10, '']),
-    ...r.novedades.map((n) => ['Novedad', n.docente, n.periodo, '', '', '', '', n.tipo === 'falta' ? Math.round(n.horas * 10) / 10 : '', `${n.curso}, ${n.clase}, ${n.fecha}: ${n.que}`]),
-    ...r.cursos.map((e) => ['Curso', e.nombre, e.periodo, e.clases, h(e), e.estimadas, Math.round(e.hechas * 10) / 10, '', '']),
-    ...r.meses.map((e) => ['Mes', e.k, '', e.clases, h(e), e.estimadas, Math.round(e.hechas * 10) / 10, '', ''])]);
-};
+function bajarExcel(cursos) {
+  if (!cursos.length) return;
+  const hoy = hoyISO(), [y, m, d] = hoy.split('-');
+  const blob = reporteXlsx(cursos, { generado: `${d}/${m}/${y}`, filtro: [periodoSel ? `Periodo ${periodoSel}` : '', cursos.length === 1 ? '' : `${cursos.length} cursos`].filter(Boolean).join('. ') });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: nombreExcel(cursos, periodoSel) });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
 
 async function bajarInforme(id, estadoEl) {
   const r = todosRs.find((x) => x.c.id === id);
@@ -582,10 +600,13 @@ async function arrancar() {
     const t = b.querySelector('span'), antes = t.textContent;
     t.textContent = ok ? 'Mensaje copiado' : 'Selecciona el texto y cópialo'; setTimeout(() => { t.textContent = antes; }, 1800);
   });
-  $('rep-periodo').onchange = (e) => { periodoSel = e.target.value; seccionReportes(ultimosRs); animarReporte(); };
+  $('rep-periodo').onchange = (e) => { periodoSel = e.target.value; cursoSel = ''; seccionReportes(ultimosRs); animarReporte(); };
+  $('rep-curso').onchange = (e) => { cursoSel = e.target.value; seccionReportes(ultimosRs); animarReporte(); };
   $('reportes').addEventListener('toggle', animarReporte);
-  $('rep-csv').onclick = () => descargar(`reporte-horas${periodoSel ? `-${periodoSel}` : ''}.csv`, csvReporte());
+  $('rep-xlsx').onclick = () => bajarExcel(reporteActual);
+  $('rep-lista').addEventListener('click', (e) => { const b = e.target.closest('[data-rep-xlsx]'); if (b) bajarExcel(reporteActual.filter((c) => c.id === b.dataset.repXlsx)); });
   $('rep-pdf').onclick = () => window.print();
+  window.addEventListener('beforeprint', () => document.querySelectorAll('.rep-ver').forEach((d) => { d.open = true; }));
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-copiar]');
     if (!b) return;
@@ -612,34 +633,10 @@ async function arrancar() {
     const el = d.querySelector('.bienv-cuerpo');
     if (el) el.innerHTML = cacheBienvenida.get(id);
   }, true);
-  pestanasReportes();
   navegacion();
 }
 
-const animarReporte = () => { if ($('reportes').open) contar(document.querySelectorAll('#reportes [role=tabpanel]:not([hidden]) .cifra')); };
-
-/** Pestañas de los reportes: una tabla a la vez, con flechas del teclado. */
-function pestanasReportes() {
-  const tabs = [...document.querySelectorAll('#reportes [role=tab]')];
-  const abrir = (t, foco) => {
-    for (const x of tabs) {
-      const on = x === t;
-      x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
-      $(x.getAttribute('aria-controls')).hidden = !on;
-    }
-    if (foco) t.focus();
-    animarReporte();
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => abrir(t));
-    t.addEventListener('keydown', (e) => {
-      const paso = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-      if (paso) { e.preventDefault(); abrir(tabs[(i + paso + tabs.length) % tabs.length], true); }
-      if (e.key === 'Home') { e.preventDefault(); abrir(tabs[0], true); }
-      if (e.key === 'End') { e.preventDefault(); abrir(tabs.at(-1), true); }
-    });
-  });
-}
+const animarReporte = () => { if ($('reportes').open) contar(document.querySelectorAll('#reportes .cifra')); };
 
 /** Menú fijo que marca la sección que se está leyendo, y botón para volver arriba. */
 function navegacion() {

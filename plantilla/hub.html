@@ -77,24 +77,16 @@
       <div id="agenda-lista" aria-live="polite"></div></div></details>
     <details class="seccion plegable" id="cambios"><summary><h2>Cambios de fecha recientes</h2><span class="plg-cuenta" id="cuenta-cambios"></span><span class="asis-abrir" aria-hidden="true"></span></summary><div class="plg-cuerpo"><div id="lista-cambios"></div></div></details>
     <details class="seccion plegable" id="reportes"><summary><h2>Reportes de horas</h2><span class="plg-cuenta" id="cuenta-reportes"></span><span class="asis-abrir" aria-hidden="true"></span></summary><div class="plg-cuerpo">
-      <details class="mas ayuda"><summary>Cómo se calculan las horas</summary><p class="nota" id="rep-nota"></p></details>
+      <p class="nota">Las horas de cada docente en cada curso o diplomado, para pagar honorarios. Elige un curso para descargar solo su Excel, sin esperar a que terminen los demás.</p>
       <div class="barra-reporte">
         <label class="campo-rep"><span>Periodo</span><select id="rep-periodo"></select></label>
-        <button class="btn" type="button" id="rep-csv"><span data-ic="download-simple"></span>Descargar para Excel</button>
+        <label class="campo-rep"><span>Curso o diplomado</span><select id="rep-curso"></select></label>
+        <button class="btn rojo" type="button" id="rep-xlsx"><span data-ic="download-simple"></span><span id="rep-xlsx-txt">Descargar Excel</span></button>
         <button class="btn" type="button" id="rep-pdf"><span data-ic="printer"></span>Imprimir o guardar en PDF</button>
       </div>
       <p class="nota" id="rep-sel" aria-live="polite"></p>
-      <div class="pestanas" role="tablist" aria-label="Tipo de reporte">
-        <button type="button" role="tab" id="tab-docentes" aria-selected="true" aria-controls="panel-docentes">Por docente</button>
-        <button type="button" role="tab" id="tab-cursos" aria-selected="false" aria-controls="panel-cursos" tabindex="-1">Por curso</button>
-        <button type="button" role="tab" id="tab-meses" aria-selected="false" aria-controls="panel-meses" tabindex="-1">Por mes</button>
-      </div>
-      <div role="tabpanel" id="panel-docentes" aria-labelledby="tab-docentes" data-titulo="Por docente"><div id="rep-docentes"></div></div>
-      <div role="tabpanel" id="panel-cursos" aria-labelledby="tab-cursos" data-titulo="Por curso" hidden><div id="rep-cursos"></div></div>
-      <div role="tabpanel" id="panel-meses" aria-labelledby="tab-meses" data-titulo="Por mes" hidden><div id="rep-meses"></div></div>
-      <h3 class="rep-titulo">Novedades de pago <span class="plg-cuenta" id="cuenta-novedades"></span></h3>
-      <p class="nota">Docentes que no asistieron y reemplazos, según las columnas «Docente que no asistió» y «Reemplazo» del Cuadro de horas de cada curso. Ya están aplicadas en las horas de la tabla por docente.</p>
-      <div id="rep-novedades"></div></div></details>
+      <div id="rep-lista"></div>
+      <details class="mas ayuda"><summary>Cómo se calculan las horas</summary><p class="nota" id="rep-nota"></p></details></div></details>
     <details class="seccion plegable" id="guias"><summary><h2>Guías para PAT</h2><span class="plg-cuenta">3</span><span class="asis-abrir" aria-hidden="true"></span></summary><div class="plg-cuerpo">
       <details class="mas guia"><summary>Abrir un curso o diplomado desde cero</summary>
         <p class="nota">El orden completo, desde que se aprueba un curso hasta que los estudiantes reciben su enlace. Cada fase depende de la anterior: no te saltes ninguna.</p>
