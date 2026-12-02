@@ -21,7 +21,7 @@ Si una fila del registro tiene un error (falta el nombre, una hora mal escrita),
 - **Urgente, próximos 14 días.** Las clases de todos los cursos a las que todavía les falta docente, asistente o enlace de Teams, por fecha.
 - **Semáforo por curso.** Rojo: el Excel no se pudo leer, o una clase de hoy o mañana no tiene docente o enlace de Teams. Ámbar: falta algo en los próximos 14 días o el curso aún no tiene cronograma. Verde: nada urgente. El asistente PAT faltante nunca pone en rojo.
 - **Agenda de las próximas 4 semanas** de todos los cursos, con un aviso si un docente o un asistente tiene dos clases a la vez (en el mismo curso o en cursos distintos).
-- **Reportes de horas** por docente, por curso y por mes, filtrables por periodo. Se descargan para Excel (archivo CSV) o se guardan en PDF. Las horas salen de la columna Horas del Excel. Donde esa casilla está vacía se calculan con el horario del curso y quedan marcadas como estimadas. Una clase con dos docentes cuenta completa para cada uno.
+- **Reportes de horas por curso.** Una tarjeta por curso o diplomado con las horas de cada docente en ese curso (a pagar, ya dictadas, por dictar y no pagadas), el detalle clase por clase y sus novedades de pago. Se filtra por periodo y por curso. Cada tarjeta tiene su botón «Descargar Excel de este curso», y el botón general baja el curso elegido o todos los de la lista. El archivo es un .xlsx con tres hojas: Resumen (totales por docente y por curso, con fórmulas sobre el detalle), Detalle por clase y Novedades. También se puede imprimir o guardar en PDF. Las horas salen de la columna Horas del Excel. Donde esa casilla está vacía se calculan con el horario del curso y quedan marcadas como estimadas. Una clase con dos docentes cuenta completa para cada uno.
 
 La plantilla en blanco de un curso (con validaciones de día, fecha, horas y enlace) se regenera con `python scripts/generar_plantilla_xlsx.py SALIDA.xlsx`. Se copia a la carpeta del curso y se renombra a `Cuadro de horas módulos y profesores.xlsx`.
 
@@ -44,7 +44,7 @@ El reporte de horas del sitio de administración es la base del pago a docentes.
 - Columna **Reemplazo** (opcional): quien dictó la clase en su lugar. Esas horas se le cuentan a esa persona.
 - Si la clase no se dictó, además elige **Cancelada** en Situación: no suma horas a nadie y queda en el registro.
 
-Si las columnas no existen en un Cuadro viejo, escribe los encabezados exactos a la derecha de Situación; la tabla crece sola. El reporte muestra «Novedades de pago» con cada caso y el archivo para Excel incluye las horas no pagadas. Estas columnas no se publican en la página de estudiantes, pero el repositorio es público: el dato queda en `cursos/<curso>/estado/novedades.json`.
+Si las columnas no existen en un Cuadro viejo, escribe los encabezados exactos a la derecha de Situación; la tabla crece sola. La tarjeta del curso muestra «Novedades de pago» con cada caso, y el Excel incluye las horas no pagadas y la hoja Novedades. Estas columnas no se publican en la página de estudiantes, pero el repositorio es público: el dato queda en `cursos/<curso>/estado/novedades.json`.
 
 ## Qué no debes hacer
 

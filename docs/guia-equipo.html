@@ -98,6 +98,7 @@
     <a href="#bienvenida">Mensaje de bienvenida</a>
     <a href="#whatsapp">Mensaje del día</a>
     <a class="imp" href="#encuesta">Encuesta final</a>
+    <a href="#horas">Reporte de horas</a>
     <a href="#evitar">Qué no hacer</a>
     <a href="#dudas">Si algo falla</a>
   </div>
@@ -219,8 +220,25 @@
   <div class="caja ok"><strong>Cuánto es el 90 %.</strong>La tarjeta muestra la meta en estudiantes, por ejemplo «12 de 13», cuando el curso tiene su lista en el Excel de asistencia. Si en Forms ves menos respuestas, vuelve a enviar el recordatorio.</div>
 </section>
 
+<section id="horas">
+  <h2><span class="n">10</span>Reporte de horas para pagar honorarios</h2>
+  <p class="lead">En el sitio de administración, sección <b>Reportes de horas</b>, cada curso o diplomado tiene su propia tarjeta con las horas de cada docente <b>en ese curso</b>. Sirve para pagar un curso apenas termina, sin esperar a los demás.</p>
+  <ol class="pasos">
+    <li><b>Elige el curso.</b> Usa los filtros <b>Periodo</b> y <b>Curso o diplomado</b>. Las tarjetas empiezan por los cursos ya terminados, que se pueden pagar completos. En un curso en marcha se paga lo ya dictado.</li>
+    <li><b>Lee la tarjeta.</b> Muestra las horas a pagar, las ya dictadas, las que faltan por dictar y las no pagadas por inasistencia, con la tabla de cada docente. Las novedades de pago (quien no asistió y quien reemplazó) aparecen dentro del mismo curso. <b>Ver clase por clase</b> abre el detalle de cada clase.</li>
+    <li><b>Descarga el Excel.</b> <b>Descargar Excel de este curso</b> baja solo ese curso. El botón rojo de arriba baja el curso elegido en el filtro o, si no elegiste ninguno, todos los de la lista.</li>
+    <li><b>Revisa los avisos antes de pagar.</b> Si la tarjeta dice que hay clases sin docente escrito o con horas calculadas con el horario, corrige el Cuadro de horas del curso y vuelve a mirar en unos minutos.</li>
+    <li><b>Marca el paso al cerrar.</b> En <b>Cierre del curso</b> de la tarjeta, marca «Horas de los docentes revisadas».</li>
+  </ol>
+  <div class="rejilla">
+    <div class="tarjeta"><h3>Qué trae el Excel</h3><p>Tres hojas. <b>Resumen</b>: un bloque por curso con el total de cada docente y el total del curso. <b>Detalle por clase</b>: fecha, horario, horas, si se paga y si ya se dictó. <b>Novedades</b>: inasistencias y reemplazos, solo si las hay.</p></div>
+    <div class="tarjeta"><h3>Cómo se cuentan las horas</h3><p>Salen de la columna <code>Horas</code> del Cuadro de horas. Si está vacía se calculan con el horario y quedan marcadas. Una clase con dos docentes cuenta completa para cada uno. A quien no asistió no se le pagan esas horas y a quien reemplazó sí. Una clase cancelada no suma horas.</p></div>
+  </div>
+  <div class="caja ok"><strong>Los totales se recalculan.</strong>En la hoja Resumen los totales son fórmulas sobre el Detalle por clase. Si corriges una fila del detalle, el resumen se actualiza solo.</div>
+</section>
+
 <section id="evitar">
-  <h2><span class="n">10</span>Qué no hacer</h2>
+  <h2><span class="n">11</span>Qué no hacer</h2>
   <div class="caja no">
     <ul class="lista">
       <li>No cambies el nombre de la hoja <code>DISTRIBUCIÓN HORAS</code>, del archivo ni de la carpeta del curso.</li>
@@ -234,7 +252,7 @@
 </section>
 
 <section id="dudas">
-  <h2><span class="n">11</span>Si algo falla</h2>
+  <h2><span class="n">12</span>Si algo falla</h2>
   <details open>
     <summary>Guardé el Excel y la página no cambió</summary>
     <p>Espera dos minutos y recarga. Si sigue igual, revisa que el archivo siga llamándose «Cuadro de horas...» y que esté dentro de la carpeta de su curso. Si todo está bien, avisa a quien administra el sistema.</p>
