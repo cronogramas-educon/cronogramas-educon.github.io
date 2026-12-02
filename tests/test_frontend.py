@@ -475,7 +475,7 @@ def test_hub_cierre_de_curso_lista_y_descarga(pagina, servidor, sitio):
     fila = tarjeta.locator("details.cierre")
     fila.locator("summary").click()
     assert "Resultado final" in fila.inner_text()
-    assert pagina.locator(".cierre-col.aprueba p").inner_text() == "Estudiante 1 (N.º 1), Estudiante 2 (N.º 2)" and pagina.locator(".cierre-col.no-aprueba p").inner_text() == "Estudiante 3 (N.º 3)"
+    assert pagina.locator(".cierre-col.aprueba .cierre-fichas li").all_text_contents() == ["Estudiante 1, N.º 1", "Estudiante 2, N.º 2"] and pagina.locator(".cierre-col.no-aprueba .cierre-fichas li").all_text_contents() == ["Estudiante 3, N.º 3"]
     with pagina.expect_download() as d:
         fila.locator("[data-cierre]").click()
     texto = Path(d.value.path()).read_text(encoding="utf-8-sig")

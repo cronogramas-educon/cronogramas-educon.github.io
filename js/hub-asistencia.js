@@ -118,7 +118,10 @@ export function cierre(r) {
   return { aprueban, noAprueban, porDefinir, definitivo: !porDefinir.length && completo && !a.sinMarcar };
 }
 
-const numeros = (lista) => (lista.length ? lista.slice().sort((p, q) => p.n - q.n).map((x) => `${nombre(x)} (N.º ${x.n})`).join(', ') : 'Nadie');
+/** Cada estudiante es una ficha pequeña con su número de lista (el nombre real no está en el sitio). Sin nadie, una línea tenue. */
+const fichas = (lista, vacio) => (lista.length
+  ? `<ul class="cierre-fichas">${lista.slice().sort((p, q) => p.n - q.n).map((x) => `<li title="${esc(nombre(x))}, N.º ${x.n} de la lista"><span class="solo-lectores">${esc(nombre(x))}, </span>N.º ${x.n}</li>`).join('')}</ul>`
+  : `<p class="cierre-vacio">${vacio}</p>`);
 
 /** Resultado de asistencia de un curso terminado: quién aprueba, quién no y quién está por definir. Sin envoltorio, para usarlo en el archivo y en la tarjeta. */
 export function htmlResultadosCierre(r) {
@@ -126,10 +129,11 @@ export function htmlResultadosCierre(r) {
   const { asis: a } = r;
   const avisoProv = k.definitivo ? '' : aviso('revisar', `El resultado es provisional: ${a.dictadas < a.programadas ? `faltan por dictar o marcar ${a.programadas - a.dictadas} ${a.programadas - a.dictadas === 1 ? 'clase' : 'clases'} en el Excel de asistencia` : 'hay casillas sin marcar en el Excel de asistencia'}. Cuando estén completas, esta lista se actualiza sola.`);
   return `${avisoProv}
-      <div class="cierre-cols"><div class="cierre-col aprueba"><h4>Aprueban <span>${k.aprueban.length}</span></h4><p>${numeros(k.aprueban)}</p></div>
-        <div class="cierre-col no-aprueba"><h4>No aprueban <span>${k.noAprueban.length}</span></h4><p>${numeros(k.noAprueban)}</p></div>
-        ${k.porDefinir.length ? `<div class="cierre-col por-definir"><h4>Por definir <span>${k.porDefinir.length}</span></h4><p>${numeros(k.porDefinir)}</p></div>` : ''}</div>
-      <p class="nota">El número es el de la lista en el Excel de asistencia. Para certificar hacen falta ${a.programadas - a.permitidas} de ${a.programadas} clases.</p>`;
+      <div class="cierre-cols">
+        <section class="cierre-col aprueba" aria-label="Aprueban"><header><strong>${k.aprueban.length}</strong><h4>${k.aprueban.length === 1 ? 'Aprueba' : 'Aprueban'}</h4></header>${fichas(k.aprueban, 'Todavía nadie')}</section>
+        <section class="cierre-col no-aprueba" aria-label="No aprueban"><header><strong>${k.noAprueban.length}</strong><h4>${k.noAprueban.length === 1 ? 'No aprueba' : 'No aprueban'}</h4></header>${fichas(k.noAprueban, 'Nadie')}</section>
+        ${k.porDefinir.length ? `<section class="cierre-col por-definir" aria-label="Por definir"><header><strong>${k.porDefinir.length}</strong><h4>Por definir</h4></header>${fichas(k.porDefinir, '')}</section>` : ''}</div>
+      <p class="cierre-regla">Para certificar se necesita asistir al menos a <b>${a.programadas - a.permitidas} de las ${a.programadas} clases</b> (80 %). Cada ficha es el número del estudiante en la lista del Excel de asistencia.</p>`;
 }
 
 export function htmlCierre(r) {
