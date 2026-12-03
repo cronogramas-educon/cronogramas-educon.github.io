@@ -10,9 +10,9 @@
     "horasCompletas": true,
     "inicio": "2026-10-01",
     "fin": "2026-12-04",
-    "hash": "773a4bda7319ee9c",
-    "generadoEn": "2026-12-01T14:52:40Z",
-    "fuenteModificadaEn": "2026-12-01T14:52:07.9558116Z"
+    "hash": "e27714df50b69504",
+    "generadoEn": "2026-12-03T22:31:12Z",
+    "fuenteModificadaEn": "2026-12-03T22:30:32.2791365Z"
   },
   "clases": [
     {
@@ -894,8 +894,8 @@
     {
       "id": 34,
       "clase": "CLASE 34",
-      "unidad": "ÉTICA DEL COMPORTAMIENTO COMO BASE DE LOS PROGRAMAS CUMPLIMIENTO",
-      "unidadSlug": "etica-del-comportamiento-como-base-de-los-programas-cumplimi",
+      "unidad": "TALLER CULTURA DE LA INTEGRIDAD",
+      "unidadSlug": "taller-cultura-de-la-integridad",
       "tema": "Taller Cultura de la Integridad",
       "temaPuntos": [
         "Taller Cultura de la Integridad"
@@ -1084,10 +1084,17 @@
       "slug": "etica-del-comportamiento-como-base-de-los-programas-cumplimi",
       "nombre": "ÉTICA DEL COMPORTAMIENTO COMO BASE DE LOS PROGRAMAS CUMPLIMIENTO",
       "clases": [
-        33,
+        33
+      ],
+      "horas": 3
+    },
+    {
+      "slug": "taller-cultura-de-la-integridad",
+      "nombre": "TALLER CULTURA DE LA INTEGRIDAD",
+      "clases": [
         34
       ],
-      "horas": 6
+      "horas": 3
     },
     {
       "slug": "los-reportes-internos-de-operaciones-inusuales-y-los-reporte",
