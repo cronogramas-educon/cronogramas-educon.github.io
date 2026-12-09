@@ -1,263 +1,263 @@
 {
- "actualizado": "2026-12-09T14:54:29-05:00",
+ "actualizado": "2026-12-09T15:05:23-05:00",
  "programadas": 35,
  "dictadas": 35,
  "permitidas": 7,
- "estudiantes": 14,
- "promedio": 0.949,
+ "estudiantes": 15,
+ "promedio": 0.9486,
  "porEstado": {
   "Perdió el mínimo": 0,
   "En riesgo": 0,
   "Atención": 0,
   "Al día": 0,
-  "Aprobó": 14
+  "Aprobó": 15
  },
  "sinMarcar": 0,
  "porClase": [
   {
    "clase": 1,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 2,
    "estado": "Dictada",
-   "asistieron": 13,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 14,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 3,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 4,
    "estado": "Dictada",
-   "asistieron": 12,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 13,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 5,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 6,
    "estado": "Dictada",
-   "asistieron": 13,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 14,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 7,
    "estado": "Dictada",
-   "asistieron": 13,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 14,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 8,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 9,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 10,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 11,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 12,
    "estado": "Dictada",
-   "asistieron": 13,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 14,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 13,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 14,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 15,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 16,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 17,
    "estado": "Dictada",
-   "asistieron": 13,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 14,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 18,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 19,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 20,
    "estado": "Dictada",
-   "asistieron": 12,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 13,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 21,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 22,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 23,
    "estado": "Dictada",
-   "asistieron": 12,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 13,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 24,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 25,
    "estado": "Dictada",
-   "asistieron": 13,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 14,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 26,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 27,
    "estado": "Dictada",
    "asistieron": 12,
-   "marcadas": 14,
-   "de": 14
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 28,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 29,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 30,
    "estado": "Dictada",
-   "asistieron": 10,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 11,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 31,
    "estado": "Dictada",
-   "asistieron": 11,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 12,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 32,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 33,
    "estado": "Dictada",
-   "asistieron": 14,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 15,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 34,
    "estado": "Dictada",
-   "asistieron": 13,
-   "marcadas": 14,
-   "de": 14
+   "asistieron": 14,
+   "marcadas": 15,
+   "de": 15
   },
   {
    "clase": 35,
    "estado": "Dictada",
    "asistieron": 11,
-   "marcadas": 14,
-   "de": 14
+   "marcadas": 15,
+   "de": 15
   }
  ],
  "lista": [
@@ -558,6 +558,54 @@
    "porcentaje": 0.9428571428571428,
    "puedeLlegar": 0.9428571428571428,
    "clave": "8e51759d7d4b7cf4ccfbb81f02274cc2",
+   "seguimiento": "",
+   "marcas": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1,
+    "10": 1,
+    "11": 1,
+    "12": 1,
+    "13": 1,
+    "14": 1,
+    "15": 1,
+    "16": 1,
+    "17": 1,
+    "18": 1,
+    "19": 1,
+    "20": 1,
+    "21": 1,
+    "22": 1,
+    "23": 1,
+    "24": 1,
+    "25": 1,
+    "26": 1,
+    "27": 0,
+    "28": 1,
+    "29": 1,
+    "30": 1,
+    "31": 1,
+    "32": 1,
+    "33": 1,
+    "34": 1,
+    "35": 0
+   }
+  },
+  {
+   "n": 15,
+   "estado": "Aprobó",
+   "asistio": 33,
+   "faltas": 2,
+   "quedan": 5,
+   "porcentaje": 0.9428571428571428,
+   "puedeLlegar": 0.9428571428571428,
+   "clave": "097b44b78d7102ed749450fae713978e",
    "seguimiento": "",
    "marcas": {
     "1": 1,
